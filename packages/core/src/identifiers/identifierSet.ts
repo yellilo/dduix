@@ -15,7 +15,7 @@ export class DDUIXIdentifierSet<T extends DDUIXIdentifier> {
     this.#map.clear();
   }
 
-  has(value: T) {
+  has(value: T | string) {
     return this.#map.has(value.toString());
   }
 
@@ -24,7 +24,7 @@ export class DDUIXIdentifierSet<T extends DDUIXIdentifier> {
     return this;
   }
 
-  delete(value: T) {
+  delete(value: T | string) {
     this.#map.delete(value.toString());
   }
 

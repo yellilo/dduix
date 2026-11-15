@@ -4,13 +4,13 @@ interface Identifiable<I extends DDUIXIdentifier = DDUIXIdentifier> {
   identifier: I;
 }
 type IdentifierOf<T extends Identifiable> = T["identifier"];
-type IdentifierMapKey<T extends Identifiable> = T | IdentifierOf<T>;
+type IdentifierMapKey<T extends Identifiable> = T | IdentifierOf<T> | string;
 
 export class DDUIXIdentifierMap<T extends Identifiable> {
   #map = new Map<string, T>();
 
   constructor(values?: T[]) {
-    values?.forEach((value) => this.add(value));
+    values?.forEach(value => this.add(value));
   }
 
   /**
@@ -18,6 +18,16 @@ export class DDUIXIdentifierMap<T extends Identifiable> {
    */
   get size() {
     return this.#map.size;
+  }
+
+  /**
+   * @returns an array of the identifier keys of the map.
+   */
+  get identifiers() {
+    return this.#map
+      .values()
+      .toArray()
+      .map(v => v.identifier);
   }
 
   /**
@@ -55,7 +65,7 @@ export class DDUIXIdentifierMap<T extends Identifiable> {
   /**
    * @returns the element associated with the specified identifier. If no element is associated with the specified identifier, undefined is returned.
    */
-  get(identifier: IdentifierOf<T>) {
+  get(identifier: IdentifierOf<T> | string) {
     return this.#map.get(identifier.toString());
   }
 
@@ -81,7 +91,9 @@ export class DDUIXIdentifierMap<T extends Identifiable> {
   }
 }
 
-function getMapKey<T extends Identifiable>(key: T | IdentifierOf<T>) {
+function getMapKey<T extends Identifiable>(key: T | IdentifierOf<T> | string) {
+  if (typeof key === "string") return key;
+
   const identifier = key instanceof DDUIXIdentifier ? key : key.identifier;
   return identifier.toString();
 }
