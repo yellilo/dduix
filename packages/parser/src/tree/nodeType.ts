@@ -15,9 +15,11 @@ import type {
   DDUIXPlaceholderType,
   DDUIXStyleDefinition,
   DDUIXStyleDeclaration,
-  DDUIXStyleProperty,
   DDUIXColor,
   DDUIXConstraint,
+  DDUIXShorthandStyleProperty,
+  DDUIXLonghandStyleProperty,
+  DDUIXLonghandStylePropertyParameter,
 } from "@dduix/core";
 
 export enum DDUIXNodeType {
@@ -35,6 +37,7 @@ export enum DDUIXNodeType {
   RootPointIdentifier,
   StyleIdentifier,
   StylePropertyIdentifier,
+  StylePropertyParameterIdentifier,
   // Markup
   Markup,
   Element,
@@ -51,7 +54,9 @@ export enum DDUIXNodeType {
   PlaceholderType,
   Reference,
   StyleDeclaration,
-  StyleProperty,
+  ShorthandStyleProperty,
+  LonghandStyleProperty,
+  LonghandStylePropertyParameter,
 }
 
 export interface DDUIXNodeTypeDataMap {
@@ -69,6 +74,7 @@ export interface DDUIXNodeTypeDataMap {
   [DDUIXNodeType.RootPointIdentifier]: DDUIXNamespacedIdentifier;
   [DDUIXNodeType.StyleIdentifier]: DDUIXNamespacedIdentifier;
   [DDUIXNodeType.StylePropertyIdentifier]: DDUIXIdentifier;
+  [DDUIXNodeType.StylePropertyParameterIdentifier]: DDUIXIdentifier;
   // Markup
   [DDUIXNodeType.Markup]: DDUIXMarkup;
   [DDUIXNodeType.Element]: DDUIXElement;
@@ -85,5 +91,7 @@ export interface DDUIXNodeTypeDataMap {
   [DDUIXNodeType.PlaceholderType]: DDUIXPlaceholderType;
   [DDUIXNodeType.Reference]: DDUIXReference;
   [DDUIXNodeType.StyleDeclaration]: DDUIXStyleDeclaration;
-  [DDUIXNodeType.StyleProperty]: DDUIXStyleProperty;
+  [DDUIXNodeType.ShorthandStyleProperty]: DDUIXShorthandStyleProperty;
+  [DDUIXNodeType.LonghandStyleProperty]: DDUIXLonghandStyleProperty;
+  [DDUIXNodeType.LonghandStylePropertyParameter]: DDUIXLonghandStylePropertyParameter;
 }

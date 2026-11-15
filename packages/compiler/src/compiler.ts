@@ -8,6 +8,7 @@ import {
   DDUIXNamespacedIdentifier,
   DDUIXPlaceholderElement,
   DDUIXPlaceholderType,
+  DDUIXShorthandStyleProperty,
   DDUIXSource,
   DDUIXStyleDefinition,
   DDUIXStylePropertyDefinition,
@@ -315,25 +316,38 @@ export class DDUIXCompiler {
     );
 
     if (!property) return parameters;
-
-    const parameterCount = property.parameters.length;
-    const overload = propertyDefinition.getOverload(parameterCount);
-    if (!overload) throw new DDUIXError("No property overload matched", property.source);
-
     parameters ??= {};
 
-    for (let i = 0; i < parameterCount; i++) {
-      const name = overload.parameters[i];
-      const value = property.parameters[i];
+    if (property instanceof DDUIXShorthandStyleProperty) {
+      const parameterCount = property.parameters.length;
+      const shorthand = propertyDefinition.getShorthand(parameterCount);
+      if (!shorthand) throw new DDUIXError("No property shorthand matched", property.source);
 
-      const aliased = propertyDefinition.getAlias(name);
+      for (let i = 0; i < parameterCount; i++) {
+        const name = shorthand.parameters[i];
+        const value = property.parameters[i];
+        const aliased = propertyDefinition.getAlias(name);
 
-      if (aliased) {
-        for (const name of aliased) {
+        if (aliased) {
+          for (const name of aliased) {
+            parameters[name] = value;
+          }
+        } else {
           parameters[name] = value;
         }
-      } else {
-        parameters[name] = value;
+      }
+    } else {
+      for (const parameter of property.parameters) {
+        const name = parameter.identifier.toString();
+        const aliased = propertyDefinition.getAlias(name);
+
+        if (aliased) {
+          for (const name of aliased) {
+            parameters[name] = parameter.value;
+          }
+        } else {
+          parameters[name] = parameter.value;
+        }
       }
     }
 

@@ -79,7 +79,7 @@ export class DDUIXInternalMarkupSubparser extends DDUIXInternalSubparser {
       return elementNode;
     }
 
-    const componentIdentifierNode = this.subparsers.identifier.parseNamespacedIdentifier(
+    const componentIdentifierNode = this.subparsers.identifier.parseNamespaced(
       DDUIXNodeType.ComponentIdentifier,
     );
     this.assertWhitespaceOrStartTagTerminator();
@@ -137,9 +137,7 @@ export class DDUIXInternalMarkupSubparser extends DDUIXInternalSubparser {
     const start = this.position;
 
     this.expect(DDUIXPunctuation.ElementEndTagOpen);
-    const nameNode = this.subparsers.identifier.parseNamespacedIdentifier(
-      DDUIXNodeType.ComponentIdentifier,
-    );
+    const nameNode = this.subparsers.identifier.parseNamespaced(DDUIXNodeType.ComponentIdentifier);
     this.expect(DDUIXPunctuation.ElementEndTagClose);
 
     if (nameNode.data.toString() !== expectedName.toString()) {
@@ -205,9 +203,7 @@ export class DDUIXInternalMarkupSubparser extends DDUIXInternalSubparser {
 
   parseElementAttribute() {
     const start = this.position;
-    const identifierNode = this.subparsers.identifier.parseIdentifier(
-      DDUIXNodeType.AttributeIdentifier,
-    );
+    const identifierNode = this.subparsers.identifier.parse(DDUIXNodeType.AttributeIdentifier);
 
     let value: DDUIXValue | DDUIXReference = new DDUIXBoolean(true, identifierNode.source);
     let valueNode: DDUIXNodeUnion<DDUIXNodeType.Value | DDUIXNodeType.Reference> | undefined;
@@ -228,7 +224,7 @@ export class DDUIXInternalMarkupSubparser extends DDUIXInternalSubparser {
 
   parseElementDecorator() {
     const start = this.position;
-    const identifierNode = this.subparsers.identifier.parseNamespacedIdentifier(
+    const identifierNode = this.subparsers.identifier.parseNamespaced(
       DDUIXNodeType.DecoratorIdentifier,
     );
 

@@ -8,6 +8,9 @@ export abstract class DDUIXInternalSubparser {
   get position() {
     return this.parser.position;
   }
+  set position(value: DDUIXSourcePosition) {
+    this.parser.position = value;
+  }
   get subparsers() {
     return this.parser.subparsers;
   }

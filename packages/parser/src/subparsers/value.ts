@@ -195,7 +195,7 @@ export class DDUIXInternalValueSubparser extends DDUIXInternalSubparser {
       this.advance(path.length);
       result = new DDUIXDataStoreReference(path, true, isNegated, this.source(start));
     } else if (this.accept("this.")) {
-      const { data: attribute } = this.subparsers.identifier.parseIdentifier(
+      const { data: attribute } = this.subparsers.identifier.parse(
         DDUIXNodeType.AttributeIdentifier,
       );
       result = new DDUIXAttributeValueReference(attribute, isNegated, this.source(start));

@@ -21,4 +21,5 @@ export class DDUIXSyntaxError extends DDUIXError {}
 export class DDUIXTypeError extends DDUIXError {}
 export class DDUIXUnknownAttributeError extends DDUIXError {}
 export class DDUIXUnknownStylePropertyError extends DDUIXError {}
+export class DDUIXUnknownStylePropertyParameterError extends DDUIXError {}
 export class DDUIXUnsupportedStylingError extends DDUIXError {}

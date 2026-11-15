@@ -16,17 +16,25 @@ type IdentifierNodeTypeUnion = Exclude<
 >;
 
 export class DDUIXInternalIdentifierSubparser extends DDUIXInternalSubparser {
-  parseIdentifier<T extends IdentifierNodeTypeUnion>(nodeType: T): DDUIXNodeUnion<T> {
+  parse<T extends IdentifierNodeTypeUnion>(nodeType: T): DDUIXNodeUnion<T> {
     const start = this.position;
 
-    const name = this.match(DDUIXRegExp.Identifier);
-    if (!name) {
-      this.throw(
-        `Invalid ${nodeType === DDUIXNodeType.AttributeIdentifier ? "attribute" : "style property"} name`,
-      );
-    }
+    let name: string | undefined;
 
-    this.advance(name.length);
+    if (
+      nodeType === DDUIXNodeType.StylePropertyParameterIdentifier &&
+      this.accept(DDUIXPunctuation.Wildcard)
+    ) {
+      name = DDUIXPunctuation.Wildcard;
+    } else {
+      name = this.match(DDUIXRegExp.Identifier);
+
+      if (!name) {
+        this.throw("Invalid identifier");
+      }
+
+      this.advance(name.length);
+    }
 
     const identifier = new DDUIXIdentifier(name, this.source(start));
 
@@ -34,9 +42,7 @@ export class DDUIXInternalIdentifierSubparser extends DDUIXInternalSubparser {
     return new DDUIXNode(nodeType, identifier);
   }
 
-  parseNamespacedIdentifier<T extends NamespacedIdentifierNodeTypeUnion>(
-    nodeType: T,
-  ): DDUIXNodeUnion<T> {
+  parseNamespaced<T extends NamespacedIdentifierNodeTypeUnion>(nodeType: T): DDUIXNodeUnion<T> {
     const start = this.position;
 
     const namespace = this.match(DDUIXRegExp.Identifier);

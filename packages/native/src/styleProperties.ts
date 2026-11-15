@@ -1,23 +1,20 @@
 import {
   DDUIXStylePropertyDefinition,
-  DDUIXIdentifier,
   DDUIXSource,
   DDUIXValueType,
   DDUIXColorStylePropertyDefinition,
   DDUIXConstraint,
   DDUIXValue,
+  DDUIXStylePropertyParameterDefinition,
+  DDUIXIdentifierMap,
 } from "@dduix/core";
 
 const booleanConstraint = new DDUIXConstraint(DDUIXValueType.Boolean, DDUIXSource.Internal);
-const floatConstraint = new DDUIXConstraint(DDUIXValueType.Float, DDUIXSource.Internal);
+const integerConstraint = new DDUIXConstraint(DDUIXValueType.Integer, DDUIXSource.Internal);
 const stringConstraint = new DDUIXConstraint(DDUIXValueType.String, DDUIXSource.Internal);
 
 export function defineColorStyleProperty(identifier: string, isOptional = true, hasAlpha = true) {
-  const definition = new DDUIXColorStylePropertyDefinition(
-    new DDUIXIdentifier(identifier, DDUIXSource.Internal),
-    isOptional,
-    hasAlpha,
-  );
+  const definition = new DDUIXColorStylePropertyDefinition(identifier, isOptional, hasAlpha);
 
   return definition;
 }
@@ -30,11 +27,18 @@ function paddingToJSON({ top, right, bottom, left }: Record<string, DDUIXValue>)
   }
 }
 
+const paddingParameters = new DDUIXIdentifierMap([
+  new DDUIXStylePropertyParameterDefinition("top", false),
+  new DDUIXStylePropertyParameterDefinition("right", false),
+  new DDUIXStylePropertyParameterDefinition("bottom", false),
+  new DDUIXStylePropertyParameterDefinition("left", false),
+]);
+
 export function definePaddingStyleProperty(identifier: string, isOptional = true) {
   const definition = new DDUIXStylePropertyDefinition(
-    new DDUIXIdentifier(identifier, DDUIXSource.Internal),
-    floatConstraint,
-    ["top", "right", "bottom", "left"],
+    identifier,
+    integerConstraint,
+    paddingParameters,
     isOptional,
     paddingToJSON,
   );
@@ -43,16 +47,20 @@ export function definePaddingStyleProperty(identifier: string, isOptional = true
 
   definition.addAlias("x", ["right", "left"]);
   definition.addAlias("y", ["top", "bottom"]);
-  definition.addOverload("x", "y");
+  definition.addShorthand("x", "y");
 
   return definition;
 }
 
+const imageParameters = new DDUIXIdentifierMap([
+  new DDUIXStylePropertyParameterDefinition("path", false),
+]);
+
 export function defineImagePathStyleProperty(identifier: string, isOptional = true) {
   const definition = new DDUIXStylePropertyDefinition(
-    new DDUIXIdentifier(identifier, DDUIXSource.Internal),
+    identifier,
     stringConstraint,
-    ["path"],
+    imageParameters,
     isOptional,
     ({ path }) => path,
   );
@@ -65,10 +73,14 @@ export function defineBooleanStyleProperty(
   parameterName: string,
   isOptional = true,
 ) {
+  const parameters = new DDUIXIdentifierMap([
+    new DDUIXStylePropertyParameterDefinition(parameterName, false),
+  ]);
+
   const def = new DDUIXStylePropertyDefinition(
-    new DDUIXIdentifier(identifier, DDUIXSource.Internal),
+    identifier,
     booleanConstraint,
-    [parameterName],
+    parameters,
     isOptional,
     parameters => parameters[parameterName],
   );

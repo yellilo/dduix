@@ -33,6 +33,10 @@ export class DDUIXInternalParser {
     );
   }
 
+  set position(value: DDUIXSourcePosition) {
+    this.#position = value;
+  }
+
   //#region Definitions
 
   parse(code: string, file: string = "") {

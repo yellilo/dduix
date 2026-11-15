@@ -1,12 +1,14 @@
 import type { DDUIXNamespacedIdentifier, DDUIXIdentifierMap } from "../identifiers";
 import type { DDUIXSource } from "../source";
 
-import type { DDUIXStyleProperty } from "./styleProperty";
+import type { DDUIXLonghandStyleProperty, DDUIXShorthandStyleProperty } from "./styleProperty";
 
 export class DDUIXStyleDeclaration {
   constructor(
     public readonly component: DDUIXNamespacedIdentifier,
-    public readonly properties: DDUIXIdentifierMap<DDUIXStyleProperty>,
+    public readonly properties: DDUIXIdentifierMap<
+      DDUIXShorthandStyleProperty | DDUIXLonghandStyleProperty
+    >,
     public source: DDUIXSource,
   ) {}
 }

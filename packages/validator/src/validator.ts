@@ -1,7 +1,7 @@
 import {
   DDUIXAttributeDefinition,
   DDUIXAttributeValueReference,
-  DDUIXColorStyleProperty,
+  DDUIXColorShorthandStyleProperty,
   DDUIXColorStylePropertyDefinition,
   DDUIXComponentDefinition,
   DDUIXConstraint,
@@ -14,6 +14,7 @@ import {
   DDUIXElementAttribute,
   DDUIXError,
   DDUIXIdentifierSet,
+  DDUIXLonghandStyleProperty,
   DDUIXMissingAttributeError,
   DDUIXMissingStylePropertyError,
   DDUIXNamespacedIdentifier,
@@ -23,13 +24,14 @@ import {
   DDUIXReferenceError,
   DDUIXReservedNamespaceError,
   DDUIXRootDefinition,
+  DDUIXShorthandStyleProperty,
   DDUIXStyleDeclaration,
   DDUIXStyleDefinition,
-  DDUIXStyleProperty,
   DDUIXStylePropertyDefinition,
   DDUIXTypeError,
   DDUIXUnknownAttributeError,
   DDUIXUnknownStylePropertyError,
+  DDUIXUnknownStylePropertyParameterError,
   DDUIXUnsupportedStylingError,
   DDUIXValue,
   DDUIXValueType,
@@ -386,7 +388,7 @@ export class DDUIXInternalValidator {
 
   //#endregion
 
-  //#region Styling
+  //#region Style Definitions
 
   private validateStyleDefinition(definition: DDUIXStyleDefinition): boolean {
     const validIdentifier = this.validateNamespacedIdentifier(definition.identifier);
@@ -430,6 +432,10 @@ export class DDUIXInternalValidator {
 
     return true;
   }
+
+  //#endregion
+
+  //#region Style Declarations
 
   private validateStyleDeclarations(definition: DDUIXStyleDefinition): boolean {
     let valid = true;
@@ -487,22 +493,37 @@ export class DDUIXInternalValidator {
     return propertiesValid;
   }
 
+  //#endregion
+
+  //#region Style Properties
+
   private validateStyleProperty(
     definition: DDUIXStylePropertyDefinition,
-    property: DDUIXStyleProperty,
+    property: DDUIXShorthandStyleProperty | DDUIXLonghandStyleProperty,
   ) {
-    if (property instanceof DDUIXColorStyleProperty) {
-      return this.validateColorStyleProperty(definition, property);
+    if (property instanceof DDUIXShorthandStyleProperty) {
+      return this.validateShorthandStyleProperty(definition, property);
+    }
+
+    return this.validateLonghandStyleProperty(definition, property);
+  }
+
+  private validateShorthandStyleProperty(
+    definition: DDUIXStylePropertyDefinition,
+    property: DDUIXShorthandStyleProperty,
+  ) {
+    if (property instanceof DDUIXColorShorthandStyleProperty) {
+      return this.validateColorShorthandStyleProperty(definition, property);
     }
 
     let valid = true;
 
     const parameterCount = property.parameters.length;
-    const overload = definition.getOverload(parameterCount);
-    if (!overload) {
+    const shorthand = definition.getShorthand(parameterCount);
+    if (!shorthand) {
       this.raise(
         new DDUIXTypeError(
-          `No overload of style property "${property.identifier}" expects ${parameterCount} parameters`,
+          `No shorthand of style property "${property.identifier}" expects ${parameterCount} parameters`,
           property.identifier.source,
         ),
       );
@@ -523,9 +544,9 @@ export class DDUIXInternalValidator {
     return valid;
   }
 
-  private validateColorStyleProperty(
+  private validateColorShorthandStyleProperty(
     propertyDefinition: DDUIXStylePropertyDefinition,
-    property: DDUIXColorStyleProperty,
+    property: DDUIXColorShorthandStyleProperty,
   ) {
     if (propertyDefinition instanceof DDUIXColorStylePropertyDefinition) {
       if (!propertyDefinition.hasAlpha && property.color.alpha !== undefined) {
@@ -548,6 +569,41 @@ export class DDUIXInternalValidator {
       ),
     );
     return false;
+  }
+
+  private validateLonghandStyleProperty(
+    definition: DDUIXStylePropertyDefinition,
+    property: DDUIXLonghandStyleProperty,
+  ) {
+    let valid = true;
+
+    for (const parameter of property.parameters) {
+      const parameterExists =
+        definition.parameters.has(parameter.identifier) ||
+        definition.getAlias(parameter.identifier.toString());
+
+      if (!parameterExists) {
+        this.raise(
+          new DDUIXUnknownStylePropertyParameterError(
+            `Parameter "${parameter.identifier}" does not exist for style property "${definition.identifier}"`,
+            parameter.identifier.source,
+          ),
+        );
+        valid = false;
+        continue;
+      }
+
+      try {
+        parameter.value.satisfies(definition.constraint, true);
+      } catch (e) {
+        if (e instanceof DDUIXError) {
+          this.raise(e);
+          valid = false;
+        }
+      }
+    }
+
+    return valid;
   }
 
   private validateStyleDefinitionComplete(definition: DDUIXStyleDefinition): boolean {
@@ -576,12 +632,17 @@ export class DDUIXInternalValidator {
             propertyDefinition,
           );
 
-          for (const name of propertyDefinition.parameters) {
-            if (flattenedParameterNames.has(name)) continue;
+          for (const parameterDefinition of propertyDefinition.parameters) {
+            if (
+              parameterDefinition.isOptional ||
+              flattenedParameterNames.has(parameterDefinition.identifier.toString())
+            ) {
+              continue;
+            }
 
             this.raise(
               new DDUIXMissingStylePropertyError(
-                `Style declaration for "${declarationIdentifier}" is missing parameter "${name}" for property "${propertyDefinition.identifier}"`,
+                `Style declaration for "${declarationIdentifier}" is missing parameter "${parameterDefinition.identifier}" for property "${propertyDefinition.identifier}"`,
                 definition.identifier.source,
               ),
             );
@@ -635,21 +696,35 @@ export class DDUIXInternalValidator {
 
     if (!property) return parameterNames;
 
-    const parameterCount = property.parameters.length;
-    const overload = propertyDefinition.getOverload(parameterCount);
-    if (!overload) return parameterNames;
+    if (property instanceof DDUIXShorthandStyleProperty) {
+      const parameterCount = property.parameters.length;
+      const shorthand = propertyDefinition.getShorthand(parameterCount);
+      if (!shorthand) return parameterNames;
 
-    for (let i = 0; i < parameterCount; i++) {
-      const name = overload.parameters[i];
+      for (let i = 0; i < parameterCount; i++) {
+        const name = shorthand.parameters[i];
+        const aliased = propertyDefinition.getAlias(name);
 
-      const aliased = propertyDefinition.getAlias(name);
-
-      if (aliased) {
-        for (const name of aliased) {
+        if (aliased) {
+          for (const name of aliased) {
+            parameterNames.add(name);
+          }
+        } else {
           parameterNames.add(name);
         }
-      } else {
-        parameterNames.add(name);
+      }
+    } else {
+      for (const parameter of property.parameters) {
+        const name = parameter.identifier.toString();
+        const aliased = propertyDefinition.getAlias(name);
+
+        if (aliased) {
+          for (const name of aliased) {
+            parameterNames.add(name);
+          }
+        } else {
+          parameterNames.add(name);
+        }
       }
     }
 

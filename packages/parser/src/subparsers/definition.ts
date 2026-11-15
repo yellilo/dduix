@@ -35,9 +35,7 @@ export class DDUIXInternalDefinitionSubparser extends DDUIXInternalSubparser {
   parseAttributeDefinition() {
     const start = this.position;
 
-    const identifierNode = this.subparsers.identifier.parseIdentifier(
-      DDUIXNodeType.AttributeIdentifier,
-    );
+    const identifierNode = this.subparsers.identifier.parse(DDUIXNodeType.AttributeIdentifier);
     const isNullable = this.accept(DDUIXPunctuation.Nullable);
 
     this.expectWhitespace();
@@ -84,7 +82,7 @@ export class DDUIXInternalDefinitionSubparser extends DDUIXInternalSubparser {
     this.expect("decorator");
     this.expectWhitespace();
 
-    const identifierNode = this.subparsers.identifier.parseNamespacedIdentifier(
+    const identifierNode = this.subparsers.identifier.parseNamespaced(
       DDUIXNodeType.DecoratorIdentifier,
     );
     this.expectWhitespace();
@@ -114,7 +112,7 @@ export class DDUIXInternalDefinitionSubparser extends DDUIXInternalSubparser {
     this.expect("component");
     this.expectWhitespace();
 
-    const identifierNode = this.subparsers.identifier.parseNamespacedIdentifier(
+    const identifierNode = this.subparsers.identifier.parseNamespaced(
       DDUIXNodeType.ComponentIdentifier,
     );
 
@@ -183,15 +181,13 @@ export class DDUIXInternalDefinitionSubparser extends DDUIXInternalSubparser {
     this.expect("root");
     this.expectWhitespace();
 
-    const identifierNode = this.subparsers.identifier.parseNamespacedIdentifier(
-      DDUIXNodeType.RootIdentifier,
-    );
+    const identifierNode = this.subparsers.identifier.parseNamespaced(DDUIXNodeType.RootIdentifier);
 
     this.expectWhitespace();
     this.expect("at");
     this.expectWhitespace();
 
-    const rootPointNode = this.subparsers.identifier.parseNamespacedIdentifier(
+    const rootPointNode = this.subparsers.identifier.parseNamespaced(
       DDUIXNodeType.RootPointIdentifier,
     );
 

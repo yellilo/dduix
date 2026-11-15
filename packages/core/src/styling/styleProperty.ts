@@ -1,9 +1,9 @@
 import type { DDUIXColor } from "../color";
-import type { DDUIXIdentifier } from "../identifiers";
+import type { DDUIXIdentifier, DDUIXIdentifierMap } from "../identifiers";
 import type { DDUIXSource } from "../source";
 import { DDUIXInteger, type DDUIXValue } from "../value";
 
-export class DDUIXStyleProperty {
+export class DDUIXShorthandStyleProperty {
   constructor(
     public readonly identifier: DDUIXIdentifier,
     public readonly parameters: DDUIXValue[],
@@ -11,7 +11,7 @@ export class DDUIXStyleProperty {
   ) {}
 }
 
-export class DDUIXColorStyleProperty extends DDUIXStyleProperty {
+export class DDUIXColorShorthandStyleProperty extends DDUIXShorthandStyleProperty {
   constructor(
     identifier: DDUIXIdentifier,
     public color: DDUIXColor,
@@ -29,4 +29,20 @@ export class DDUIXColorStyleProperty extends DDUIXStyleProperty {
 
     super(identifier, parameters, source);
   }
+}
+
+export class DDUIXLonghandStyleProperty {
+  constructor(
+    public readonly identifier: DDUIXIdentifier,
+    public readonly parameters: DDUIXIdentifierMap<DDUIXLonghandStylePropertyParameter>,
+    public source: DDUIXSource,
+  ) {}
+}
+
+export class DDUIXLonghandStylePropertyParameter {
+  constructor(
+    public readonly identifier: DDUIXIdentifier,
+    public readonly value: DDUIXValue,
+    public source: DDUIXSource,
+  ) {}
 }
