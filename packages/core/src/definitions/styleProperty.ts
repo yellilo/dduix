@@ -8,9 +8,8 @@ import { DDUIXDefinition } from "./base";
 import { DDUIXValueType } from "../enums";
 
 export class DDUIXStylePropertyDefinition extends DDUIXDefinition {
+  aliases = new DDUIXIdentifierMap<DDUIXStylePropertyParameterAliasDefinition>();
   shorthands: DDUIXStylePropertyShorthandDefinition[] = [];
-
-  #aliases = new Map<string, string[]>();
 
   constructor(
     name: string,
@@ -26,11 +25,7 @@ export class DDUIXStylePropertyDefinition extends DDUIXDefinition {
   }
 
   addAlias(name: string, parameters: string[]) {
-    this.#aliases.set(name, parameters);
-  }
-
-  getAlias(name: string) {
-    return this.#aliases.get(name);
+    this.aliases.add(new DDUIXStylePropertyParameterAliasDefinition(name, parameters));
   }
 
   addShorthand(...parameters: string[]) {
@@ -51,7 +46,7 @@ export class DDUIXStylePropertyDefinition extends DDUIXDefinition {
   }
 
   toString() {
-    let str = `(style property) ${this.identifier} ${this.constraint} ${DDUIXPunctuation.Assignment} `;
+    let str = `${this.identifier} ${this.constraint} ${DDUIXPunctuation.Assignment} `;
 
     let shorthandCount = this.shorthands.length;
 
@@ -100,6 +95,19 @@ export class DDUIXStylePropertyParameterDefinition extends DDUIXDefinition {
     }
 
     return content;
+  }
+}
+
+export class DDUIXStylePropertyParameterAliasDefinition extends DDUIXDefinition {
+  constructor(
+    name: string,
+    public parameters: string[],
+  ) {
+    super(new DDUIXIdentifier(name, DDUIXSource.Internal), DDUIXSource.Internal);
+  }
+
+  toString() {
+    return this.identifier.toString();
   }
 }
 

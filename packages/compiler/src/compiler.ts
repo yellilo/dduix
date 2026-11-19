@@ -289,11 +289,11 @@ export class DDUIXCompiler {
     styleDefinition: DDUIXStyleDefinition,
     componentIdentifier: DDUIXNamespacedIdentifier,
     propertyDefinition: DDUIXStylePropertyDefinition,
-  ): Record<string, DDUIXValue> | undefined {
+  ): StylePropertyParameters | undefined {
     const baseIdentifier = styleDefinition.base;
     const propertyIdentifier = propertyDefinition.identifier;
 
-    let parameters: Record<string, DDUIXValue> | undefined;
+    let parameters: StylePropertyParameters | undefined;
 
     if (baseIdentifier) {
       const baseDefinition = this.#definitions.styles.get(baseIdentifier);
@@ -326,28 +326,17 @@ export class DDUIXCompiler {
       for (let i = 0; i < parameterCount; i++) {
         const name = shorthand.parameters[i];
         const value = property.parameters[i];
-        const aliased = propertyDefinition.getAlias(name);
 
-        if (aliased) {
-          for (const name of aliased) {
-            parameters[name] = value;
-          }
-        } else {
-          parameters[name] = value;
-        }
+        assignStylePropertyParameterValue(parameters, propertyDefinition, name, value);
       }
     } else {
       for (const parameter of property.parameters) {
-        const name = parameter.identifier.toString();
-        const aliased = propertyDefinition.getAlias(name);
-
-        if (aliased) {
-          for (const name of aliased) {
-            parameters[name] = parameter.value;
-          }
-        } else {
-          parameters[name] = parameter.value;
-        }
+        assignStylePropertyParameterValue(
+          parameters,
+          propertyDefinition,
+          parameter.identifier.toString(),
+          parameter.value,
+        );
       }
     }
 
@@ -359,3 +348,21 @@ export class DDUIXCompiler {
 
 type FlattenedStyleDeclarationMap = Map<DDUIXIdentifier, FlattenedStylePropertyMap>;
 type FlattenedStylePropertyMap = Map<DDUIXIdentifier, unknown>;
+type StylePropertyParameters = Record<string, DDUIXValue>;
+
+function assignStylePropertyParameterValue(
+  parameters: StylePropertyParameters,
+  propertyDefinition: DDUIXStylePropertyDefinition,
+  name: string,
+  value: DDUIXValue,
+) {
+  const alias = propertyDefinition.aliases.get(name);
+
+  if (alias) {
+    for (const name of alias.parameters) {
+      parameters[name] = value;
+    }
+  } else {
+    parameters[name] = value;
+  }
+}

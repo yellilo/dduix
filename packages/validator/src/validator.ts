@@ -580,7 +580,7 @@ export class DDUIXInternalValidator {
     for (const parameter of property.parameters) {
       const parameterExists =
         definition.parameters.has(parameter.identifier) ||
-        definition.getAlias(parameter.identifier.toString());
+        definition.aliases.has(parameter.identifier);
 
       if (!parameterExists) {
         this.raise(
@@ -701,30 +701,16 @@ export class DDUIXInternalValidator {
       const shorthand = propertyDefinition.getShorthand(parameterCount);
       if (!shorthand) return parameterNames;
 
-      for (let i = 0; i < parameterCount; i++) {
-        const name = shorthand.parameters[i];
-        const aliased = propertyDefinition.getAlias(name);
-
-        if (aliased) {
-          for (const name of aliased) {
-            parameterNames.add(name);
-          }
-        } else {
-          parameterNames.add(name);
-        }
+      for (const name of shorthand.parameters) {
+        addStylePropertyParameterName(parameterNames, propertyDefinition, name);
       }
     } else {
       for (const parameter of property.parameters) {
-        const name = parameter.identifier.toString();
-        const aliased = propertyDefinition.getAlias(name);
-
-        if (aliased) {
-          for (const name of aliased) {
-            parameterNames.add(name);
-          }
-        } else {
-          parameterNames.add(name);
-        }
+        addStylePropertyParameterName(
+          parameterNames,
+          propertyDefinition,
+          parameter.identifier.toString(),
+        );
       }
     }
 
@@ -746,4 +732,20 @@ export class DDUIXInternalValidator {
   }
 
   //#endregion
+}
+
+function addStylePropertyParameterName(
+  parameterNames: Set<string>,
+  propertyDefinition: DDUIXStylePropertyDefinition,
+  name: string,
+) {
+  const alias = propertyDefinition.aliases.get(name);
+
+  if (alias) {
+    for (const name of alias.parameters) {
+      parameterNames.add(name);
+    }
+  } else {
+    parameterNames.add(name);
+  }
 }
