@@ -40,9 +40,7 @@ export class DDUIXInternalParser {
   //#region Definitions
 
   parse(code: string, file: string = "") {
-    if (file) removeErrorsInFile(this.errors, file);
-    if (file) this.definitions.removeFile(file);
-    if (file) this.trees.delete(file);
+    if (file) this.removeFile(file);
 
     this.file = file;
     this.input = code;
@@ -74,6 +72,12 @@ export class DDUIXInternalParser {
 
       this.skipWhitespace();
     }
+  }
+
+  removeFile(file: string) {
+    removeErrorsInFile(this.errors, file);
+    this.definitions.removeFile(file);
+    this.trees.delete(file);
   }
 
   //#region Utilities

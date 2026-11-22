@@ -14,6 +14,10 @@ export class DDUIXParser {
   getTree(file: string) {
     return this.#parser.trees.get(file);
   }
+
+  removeFile(file: string) {
+    this.#parser.removeFile(file);
+  }
 }
 
 /** Shorthand for creating a new DDUIXParser and calling parse() for a single file */
