@@ -1,14 +1,11 @@
-import { DDUIXDefinitions, DDUIXError } from "@dduix/core";
+import type { DDUIXDefinitions, DDUIXError } from "@dduix/core";
 import { DDUIXInternalParser } from "./parser";
 
 export class DDUIXParser {
   #parser = new DDUIXInternalParser();
 
   readonly definitions: DDUIXDefinitions = this.#parser.definitions;
-
-  get errors(): readonly DDUIXError[] {
-    return Object.freeze([...this.#parser.errors]);
-  }
+  readonly errors: DDUIXError[] = this.#parser.errors;
 
   parse(code: string, file?: string) {
     this.#parser.parse(code, file);

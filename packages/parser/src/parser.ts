@@ -15,7 +15,7 @@ export class DDUIXInternalParser {
   readonly definitions = new DDUIXDefinitions();
   readonly trees = new Map<string, DDUIXTree>();
 
-  errors: DDUIXError[] = [];
+  readonly errors: DDUIXError[] = [];
 
   /** Path to the file currently being parsed. */
   file = "";
@@ -40,7 +40,7 @@ export class DDUIXInternalParser {
   //#region Definitions
 
   parse(code: string, file: string = "") {
-    if (file) this.errors = this.errors.filter(error => error.source.file !== file);
+    if (file) removeErrorsInFile(this.errors, file);
     if (file) this.definitions.removeFile(file);
     if (file) this.trees.delete(file);
 
@@ -219,4 +219,22 @@ export class DDUIXInternalParser {
   }
 
   //#endregion
+}
+
+/**
+ * Removes all consecutive errors from an array that match the given file.
+ */
+function removeErrorsInFile(errors: DDUIXError[], file: string) {
+  const startIndex = errors.findIndex(e => isErrorInFile(e, file));
+  if (startIndex === -1) return;
+
+  let count = 1;
+
+  for (let i = startIndex; i < errors.length && isErrorInFile(errors[i], file); i++, count++);
+
+  errors.splice(startIndex, count);
+}
+
+function isErrorInFile(error: DDUIXError, file: string) {
+  return error.source.file === file;
 }
