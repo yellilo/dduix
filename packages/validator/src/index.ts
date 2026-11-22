@@ -13,7 +13,7 @@ export class DDUIXValidator {
   }
 
   validate(definitions: DDUIXDefinitions) {
-    this.#validator.validate(definitions);
+    return this.#validator.validate(definitions);
   }
 }
 
