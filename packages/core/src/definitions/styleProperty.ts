@@ -119,6 +119,19 @@ export class DDUIXStylePropertyShorthandDefinition {
   }
 }
 
+//#region Atomic Properties
+
+export class DDUIXAtomicStylePropertyDefinition extends DDUIXStylePropertyDefinition {
+  constructor(name: string, constraint: DDUIXConstraint, valueName: string, isOptional: boolean) {
+    const parameter = new DDUIXStylePropertyParameterDefinition(valueName, false);
+    const parameters = new DDUIXIdentifierMap([parameter]);
+
+    super(name, constraint, parameters, isOptional, parameters => parameters[valueName]);
+  }
+}
+
+//#endregion
+
 //#region Color Properties
 
 const INTEGER_0 = new DDUIXInteger(0, DDUIXSource.Internal);

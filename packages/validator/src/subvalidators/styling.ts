@@ -1,4 +1,5 @@
 import {
+  DDUIXAtomicStylePropertyDefinition,
   DDUIXColorShorthandStyleProperty,
   DDUIXColorStylePropertyDefinition,
   DDUIXCycleError,
@@ -199,6 +200,16 @@ export class DDUIXInternalStylingSubvalidator extends DDUIXInternalSubvalidator 
     definition: DDUIXStylePropertyDefinition,
     property: DDUIXLonghandStyleProperty,
   ) {
+    if (definition instanceof DDUIXAtomicStylePropertyDefinition) {
+      this.raise(
+        new DDUIXTypeError(
+          `Style property "${definition.identifier}" is atomic so must be defined using shorthand syntax`,
+          property.source,
+        ),
+      );
+      return false;
+    }
+
     let valid = true;
 
     for (const parameter of property.parameters) {
