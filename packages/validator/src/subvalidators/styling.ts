@@ -8,6 +8,7 @@ import {
   DDUIXLonghandStyleProperty,
   DDUIXMissingStylePropertyError,
   DDUIXNamespacedIdentifier,
+  DDUIXReferenceError,
   DDUIXShorthandStyleProperty,
   DDUIXStyleDeclaration,
   DDUIXStyleDefinition,
@@ -30,7 +31,7 @@ export class DDUIXInternalStylingSubvalidator extends DDUIXInternalSubvalidator 
     const baseDefinition = this.definitions.styles.get(definition.base);
     if (!baseDefinition) {
       this.raise(
-        new DDUIXError(
+        new DDUIXReferenceError(
           `Style definition with identifier "${definition.base}" does not exist`,
           definition.base.source,
         ),
@@ -252,55 +253,133 @@ export class DDUIXInternalStylingSubvalidator extends DDUIXInternalSubvalidator 
       this.definitions.styles,
     );
     for (const declarationIdentifier of flattenedDeclarationIdentifiers) {
-      const propertyDefinitions =
-        nativeComponentDefinitions.get(declarationIdentifier)?.styleProperties;
-      if (!propertyDefinitions) continue;
-
-      const flattenedPropertyIdentifiers = definition.getDeclarationPropertyIdentifiers(
-        this.definitions.styles,
+      const declarationComplete = this.validateStyleDeclarationComplete(
+        definition,
         declarationIdentifier,
       );
+      if (!declarationComplete) complete = false;
+    }
 
-      for (const propertyDefinition of propertyDefinitions) {
-        const hasProperty = flattenedPropertyIdentifiers.has(propertyDefinition.identifier);
+    return complete;
+  }
 
-        if (hasProperty) {
-          const flattenedParameterNames = this.getFlattenedStylePropertyParameterNames(
-            definition,
-            declarationIdentifier,
-            propertyDefinition,
-          );
+  validateStyleDeclarationComplete(
+    definition: DDUIXStyleDefinition,
+    declarationIdentifier: DDUIXNamespacedIdentifier,
+  ): boolean {
+    let complete = true;
 
-          for (const parameterDefinition of propertyDefinition.parameters) {
-            if (
-              parameterDefinition.isOptional ||
-              flattenedParameterNames.has(parameterDefinition.identifier.toString())
-            ) {
-              continue;
-            }
+    const propertyDefinitions =
+      nativeComponentDefinitions.get(declarationIdentifier)?.styleProperties;
+    if (!propertyDefinitions) return complete;
 
-            this.raise(
-              new DDUIXMissingStylePropertyError(
-                `Style declaration for "${declarationIdentifier}" is missing parameter "${parameterDefinition.identifier}" for property "${propertyDefinition.identifier}"`,
-                definition.identifier.source,
-              ),
-            );
-            complete = false;
-          }
-        } else if (!propertyDefinition.isOptional) {
+    const flattenedPropertyIdentifiers = definition.getDeclarationPropertyIdentifiers(
+      this.definitions.styles,
+      declarationIdentifier,
+    );
+
+    for (const propertyDefinition of propertyDefinitions) {
+      const hasProperty = flattenedPropertyIdentifiers.has(propertyDefinition.identifier);
+
+      if (hasProperty) {
+        const propertyComplete = this.validateStylePropertyComplete(
+          definition,
+          declarationIdentifier,
+          propertyDefinition,
+        );
+        if (!propertyComplete) complete = false;
+      } else if (!propertyDefinition.isOptional) {
+        complete = false;
+
+        const localDeclaration = definition.getDeclaration(declarationIdentifier);
+        if (localDeclaration) {
           this.raise(
             new DDUIXMissingStylePropertyError(
-              `Style declaration for "${declarationIdentifier}" is missing required property "${propertyDefinition.identifier}"`,
-              definition.identifier.source,
+              `Style declaration is missing required property "${propertyDefinition.identifier}"`,
+              localDeclaration.component.source,
             ),
           );
-          complete = false;
+          continue;
         }
+
+        this.raise(
+          new DDUIXMissingStylePropertyError(
+            `Inherited style declaration for component "${declarationIdentifier}" is missing required property "${propertyDefinition.identifier}"`,
+            definition.identifier.source,
+          ),
+        );
       }
     }
 
     return complete;
   }
+
+  validateStylePropertyComplete(
+    definition: DDUIXStyleDefinition,
+    declarationIdentifier: DDUIXNamespacedIdentifier,
+    propertyDefinition: DDUIXStylePropertyDefinition,
+  ): boolean {
+    const propertyIdentifier = propertyDefinition.identifier;
+
+    let complete = true;
+
+    const flattenedParameterNames = this.getFlattenedStylePropertyParameterNames(
+      definition,
+      declarationIdentifier,
+      propertyDefinition,
+    );
+
+    for (const parameterDefinition of propertyDefinition.parameters) {
+      const parameterIdentifier = parameterDefinition.identifier;
+
+      if (
+        parameterDefinition.isOptional ||
+        flattenedParameterNames.has(parameterIdentifier.toString())
+      ) {
+        continue;
+      }
+
+      complete = false;
+
+      const localProperty = definition.getDeclarationProperty(
+        declarationIdentifier,
+        propertyIdentifier,
+      );
+      if (localProperty) {
+        this.raise(
+          new DDUIXMissingStylePropertyError(
+            `Style property is missing required parameter "${parameterIdentifier}"`,
+            localProperty.identifier.source,
+          ),
+        );
+        continue;
+      }
+
+      const localDeclaration = definition.getDeclaration(declarationIdentifier);
+      if (localDeclaration) {
+        this.raise(
+          new DDUIXMissingStylePropertyError(
+            `Inherited style property "${propertyIdentifier}" is missing required parameter "${parameterIdentifier}"`,
+            localDeclaration.component.source,
+          ),
+        );
+        continue;
+      }
+
+      this.raise(
+        new DDUIXMissingStylePropertyError(
+          `Inherited style property "${propertyIdentifier}" for component "${declarationIdentifier}" is missing required parameter "${parameterDefinition.identifier}"`,
+          definition.identifier.source,
+        ),
+      );
+    }
+
+    return complete;
+  }
+
+  //#endregion
+
+  //#region Flattening
 
   getFlattenedStylePropertyParameterNames(
     styleDefinition: DDUIXStyleDefinition,
