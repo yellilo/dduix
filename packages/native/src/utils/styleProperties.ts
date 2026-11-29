@@ -1,22 +1,25 @@
 import {
   DDUIXStylePropertyDefinition,
-  DDUIXSource,
-  DDUIXValueType,
   DDUIXColorStylePropertyDefinition,
   DDUIXConstraint,
   DDUIXValue,
   DDUIXStylePropertyParameterDefinition,
   DDUIXIdentifierMap,
+  DDUIXAtomicStylePropertyDefinition,
 } from "@dduix/core";
+import { IMAGE_REPEAT_CONSTRAINT, INTEGER_CONSTRAINT, STRING_CONSTRAINT } from "./constraints";
 
-const booleanConstraint = new DDUIXConstraint(DDUIXValueType.Boolean, DDUIXSource.Internal);
-const integerConstraint = new DDUIXConstraint(DDUIXValueType.Integer, DDUIXSource.Internal);
-const stringConstraint = new DDUIXConstraint(DDUIXValueType.String, DDUIXSource.Internal);
+export function defineAtomicStyleProperty(
+  identifier: string,
+  constraint: DDUIXConstraint,
+  valueName: string,
+  isOptional = true,
+) {
+  return new DDUIXAtomicStylePropertyDefinition(identifier, constraint, valueName, isOptional);
+}
 
 export function defineColorStyleProperty(identifier: string, isOptional = true, hasAlpha = true) {
-  const definition = new DDUIXColorStylePropertyDefinition(identifier, isOptional, hasAlpha);
-
-  return definition;
+  return new DDUIXColorStylePropertyDefinition(identifier, isOptional, hasAlpha);
 }
 
 function paddingToJSON({ top, right, bottom, left }: Record<string, DDUIXValue>) {
@@ -37,7 +40,7 @@ const paddingParameters = new DDUIXIdentifierMap([
 export function definePaddingStyleProperty(identifier: string, isOptional = true) {
   const definition = new DDUIXStylePropertyDefinition(
     identifier,
-    integerConstraint,
+    INTEGER_CONSTRAINT,
     paddingParameters,
     isOptional,
     paddingToJSON,
@@ -52,38 +55,10 @@ export function definePaddingStyleProperty(identifier: string, isOptional = true
   return definition;
 }
 
-const imageParameters = new DDUIXIdentifierMap([
-  new DDUIXStylePropertyParameterDefinition("path", false),
-]);
-
 export function defineImagePathStyleProperty(identifier: string, isOptional = true) {
-  const definition = new DDUIXStylePropertyDefinition(
-    identifier,
-    stringConstraint,
-    imageParameters,
-    isOptional,
-    ({ path }) => path,
-  );
-
-  return definition;
+  return defineAtomicStyleProperty(identifier, STRING_CONSTRAINT, "file_path", isOptional);
 }
 
-export function defineBooleanStyleProperty(
-  identifier: string,
-  parameterName: string,
-  isOptional = true,
-) {
-  const parameters = new DDUIXIdentifierMap([
-    new DDUIXStylePropertyParameterDefinition(parameterName, false),
-  ]);
-
-  const def = new DDUIXStylePropertyDefinition(
-    identifier,
-    booleanConstraint,
-    parameters,
-    isOptional,
-    parameters => parameters[parameterName],
-  );
-
-  return def;
+export function defineImageRepeatStyleProperty(identifier: string, isOptional = true) {
+  return defineAtomicStyleProperty(identifier, IMAGE_REPEAT_CONSTRAINT, "repeat_type", isOptional);
 }

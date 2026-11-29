@@ -3,18 +3,17 @@ import {
   DDUIXConstraint,
   DDUIXIdentifier,
   DDUIXSource,
-  type DDUIXValueType,
+  DDUIXValue,
 } from "@dduix/core";
 
 export class DDUIXNativeAttributeDefinition extends DDUIXAttributeDefinition {
-  constructor(identifier: DDUIXIdentifier, isOptional: boolean, type: DDUIXValueType) {
-    super(
-      identifier,
-      new DDUIXConstraint(type, DDUIXSource.Internal),
-      isOptional,
-      null,
-      DDUIXSource.Internal,
-    );
+  constructor(
+    identifier: DDUIXIdentifier,
+    constraint: DDUIXConstraint,
+    isNullable: boolean,
+    defaultValue: DDUIXValue | null,
+  ) {
+    super(identifier, constraint, isNullable, defaultValue, DDUIXSource.Internal);
   }
 
   /**
@@ -22,7 +21,7 @@ export class DDUIXNativeAttributeDefinition extends DDUIXAttributeDefinition {
    * @returns A native attribute name e.g. "flexGrow"
    */
   public get nativeIdentifier() {
-    return this.identifier.name.replace(/_[a-z]/g, upperCaseReplacer);
+    return this.identifier.name.replace(/_([a-z])/g, upperCaseReplacer);
   }
 }
 
