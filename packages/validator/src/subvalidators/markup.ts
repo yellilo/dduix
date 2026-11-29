@@ -219,7 +219,10 @@ export class DDUIXInternalMarkupSubvalidator extends DDUIXInternalSubvalidator {
       try {
         return constraint.subsetOf(attributeDefinition.constraint, true);
       } catch (e) {
-        if (e instanceof DDUIXError) this.raise(e);
+        if (e instanceof DDUIXError) {
+          e.source = attribute.value.source;
+          this.raise(e);
+        }
       }
 
       return false;
