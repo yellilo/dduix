@@ -90,7 +90,7 @@ export class DDUIXInternalDefinitionSubparser extends DDUIXInternalSubparser {
     const constraintNode = this.subparsers.value.parseConstraint();
     this.expectWhitespace();
 
-    const markupNode = this.parseMarkupBlock();
+    const markupNode = this.subparsers.markup.parse();
 
     const definition = new DDUIXDecoratorDefinition(
       identifierNode.data,
@@ -121,7 +121,7 @@ export class DDUIXInternalDefinitionSubparser extends DDUIXInternalSubparser {
       this.parseComponentAttributeDefinitions();
     this.skipWhitespace();
 
-    const markupNode = this.parseMarkupBlock();
+    const markupNode = this.subparsers.markup.parse();
 
     const definition = new DDUIXComponentDefinition(
       identifierNode.data,
@@ -192,7 +192,7 @@ export class DDUIXInternalDefinitionSubparser extends DDUIXInternalSubparser {
     );
 
     this.skipWhitespace();
-    const markupNode = this.parseMarkupBlock();
+    const markupNode = this.subparsers.markup.parse();
 
     const definition = new DDUIXRootDefinition(
       identifierNode.data,
@@ -206,13 +206,5 @@ export class DDUIXInternalDefinitionSubparser extends DDUIXInternalSubparser {
     node.addChild(markupNode);
 
     return node;
-  }
-
-  parseMarkupBlock() {
-    this.expect(DDUIXPunctuation.MarkupOpen);
-    const markup = this.subparsers.markup.parse();
-    this.expect(DDUIXPunctuation.MarkupClose);
-
-    return markup;
   }
 }

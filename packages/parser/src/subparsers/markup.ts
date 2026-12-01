@@ -12,6 +12,7 @@ import {
   DDUIXPunctuation,
   DDUIXNamespacedIdentifier,
   DDUIXDuplicateIdentifierError,
+  DDUIXError,
 } from "@dduix/core";
 import { DDUIXRegExp } from "../regExp";
 import { DDUIXInternalSubparser } from "./subparser";
@@ -22,15 +23,26 @@ export class DDUIXInternalMarkupSubparser extends DDUIXInternalSubparser {
     const markup = new DDUIXMarkup([], this.source());
     const node = new DDUIXNode(DDUIXNodeType.Markup, markup);
 
+    this.expect(DDUIXPunctuation.MarkupOpen);
     this.skipWhitespace();
 
-    while (!this.startsWith(DDUIXPunctuation.MarkupClose)) {
-      const elementNode = this.parseElement();
-      node.addChild(elementNode);
-      markup.body.push(elementNode.data);
-      this.skipWhitespace();
+    try {
+      while (!this.startsWith(DDUIXPunctuation.MarkupClose)) {
+        const elementNode = this.parseElement();
+        node.addChild(elementNode);
+        markup.body.push(elementNode.data);
+        this.skipWhitespace();
+      }
+    } catch (e) {
+      if (e instanceof DDUIXError) this.errors.push(e);
+
+      this.skipPast(DDUIXPunctuation.MarkupClose);
+      markup.source.end = this.position;
+
+      return node;
     }
 
+    this.expect(DDUIXPunctuation.MarkupClose);
     markup.source.end = this.position;
 
     return node;
