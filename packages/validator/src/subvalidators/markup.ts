@@ -206,7 +206,7 @@ export class DDUIXInternalMarkupSubvalidator extends DDUIXInternalSubvalidator {
     }
 
     if (attribute.value instanceof DDUIXExpression) {
-      let valid = true;
+      let valid = this.subvalidators.expression.validate(attribute.value, scope);
 
       const possibleResults = attribute.value.getPossibleResults(scope);
 

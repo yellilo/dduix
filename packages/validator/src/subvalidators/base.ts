@@ -5,6 +5,9 @@ export class DDUIXInternalSubvalidator {
   get definitions() {
     return this.validator.definitions;
   }
+  get subvalidators() {
+    return this.validator.subvalidators;
+  }
 
   constructor(public validator: DDUIXInternalValidator) {}
 
