@@ -165,7 +165,7 @@ export class DDUIXInternalParser {
   }
 
   matchWhitespace() {
-    return this.match(DDUIXRegExp.Whitespace);
+    return this.match(DDUIXRegExp.Whitespace) ?? "";
   }
 
   slice(length?: number) {
