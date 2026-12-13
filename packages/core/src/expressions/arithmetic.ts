@@ -44,6 +44,10 @@ export class DDUIXArithmeticExpression extends DDUIXBinaryExpression {
           return new DDUIXString(left.value + right.toString(), this.source);
         }
 
+        if (leftIsNumber && right instanceof DDUIXString) {
+          return new DDUIXString(left.toString() + right.value, this.source);
+        }
+
         if (left instanceof DDUIXString && right instanceof DDUIXString) {
           return new DDUIXString(left.value + right.value, this.source);
         }
@@ -104,70 +108,55 @@ export class DDUIXArithmeticExpression extends DDUIXBinaryExpression {
     const rightIsNumericValue = DDUIXValue.isNumeric(right);
     const rightIsNumericConstraint = DDUIXConstraint.isNumeric(right);
 
+    const leftIsStringValue = left instanceof DDUIXString;
+    const leftIsStringConstraint =
+      left instanceof DDUIXConstraint && left.type === DDUIXValueType.String;
+
+    const rightIsStringValue = right instanceof DDUIXString;
+    const rightIsStringConstraint =
+      right instanceof DDUIXConstraint && right.type === DDUIXValueType.String;
+
     switch (this.operator) {
       //#region Add Results
       case DDUIXArithmeticOperator.Add:
-        // number + number
-        if (leftIsNumericValue && rightIsNumericValue) {
-          return createNumericValue(left.value + right.value, isInteger, this.source);
-        }
-
-        // {number} + number
-        if (leftIsNumericConstraint && rightIsNumericValue) {
-          if (left instanceof DDUIXRangeConstraint) {
-            return offsetRangeConstraint(left, right.value, this.source);
+        if (
+          (leftIsNumericValue || leftIsNumericConstraint) &&
+          (rightIsNumericValue || rightIsNumericConstraint)
+        ) {
+          // number + number
+          if (leftIsNumericValue && rightIsNumericValue) {
+            return createNumericValue(left.value + right.value, isInteger, this.source);
           }
 
-          return createNumericConstraint(isInteger, this.source);
-        }
-
-        // number + {number}
-        if (leftIsNumericValue && rightIsNumericConstraint) {
-          if (right instanceof DDUIXRangeConstraint) {
-            return offsetRangeConstraint(right, left.value, this.source);
-          }
-
-          return createNumericConstraint(isInteger, this.source);
-        }
-
-        // {number} + {number}
-        if (leftIsNumericConstraint && rightIsNumericConstraint) {
-          if (left instanceof DDUIXRangeConstraint && right instanceof DDUIXRangeConstraint) {
-            return addRangeConstraints(left, right, this.source);
-          }
-
-          return createNumericConstraint(isInteger, this.source);
-        }
-
-        if (left.type === DDUIXValueType.String) {
-          const leftIsStringValue = left instanceof DDUIXString;
-          const leftIsStringConstraint = left instanceof DDUIXConstraint;
-          const rightIsStringValue = right instanceof DDUIXString;
-          const rightIsStringConstraint = right instanceof DDUIXConstraint;
-
-          // string + number
-          if (leftIsStringValue && rightIsNumericValue) {
-            return new DDUIXString(left.value + right.toString(), this.source);
-          }
-
-          // {string} + number
-          if (leftIsStringConstraint && rightIsNumericValue) {
-            if (left instanceof DDUIXEnumConstraint) {
-              return new DDUIXEnumConstraint(
-                left.values.map(v => new DDUIXString(v.value + right.toString(), this.source)),
-                this.source,
-              );
+          // {number} + number
+          if (leftIsNumericConstraint && rightIsNumericValue) {
+            if (left instanceof DDUIXRangeConstraint) {
+              return offsetRangeConstraint(left, right.value, this.source);
             }
 
-            return new DDUIXConstraint(DDUIXValueType.String, this.source);
+            return createNumericConstraint(isInteger, this.source);
           }
 
-          // string + {number}
-          // {string} + {number}
-          if (rightIsNumericConstraint) {
-            return new DDUIXConstraint(DDUIXValueType.String, this.source);
+          // number + {number}
+          if (leftIsNumericValue && rightIsNumericConstraint) {
+            if (right instanceof DDUIXRangeConstraint) {
+              return offsetRangeConstraint(right, left.value, this.source);
+            }
+
+            return createNumericConstraint(isInteger, this.source);
           }
 
+          // {number} + {number}
+          if (leftIsNumericConstraint && rightIsNumericConstraint) {
+            if (left instanceof DDUIXRangeConstraint && right instanceof DDUIXRangeConstraint) {
+              return addRangeConstraints(left, right, this.source);
+            }
+
+            return createNumericConstraint(isInteger, this.source);
+          }
+        }
+
+        if (left.type === DDUIXValueType.String && right.type === DDUIXValueType.String) {
           // string + string
           if (leftIsStringValue && rightIsStringValue) {
             return new DDUIXString(left.value + right.value, this.source);
@@ -213,6 +202,58 @@ export class DDUIXArithmeticExpression extends DDUIXBinaryExpression {
           if (rightIsStringConstraint) {
             return new DDUIXConstraint(DDUIXValueType.String, this.source);
           }
+        }
+
+        if (
+          (leftIsNumericValue || leftIsNumericConstraint) &&
+          right.type === DDUIXValueType.String
+        ) {
+          // number + string
+          if (leftIsNumericValue && rightIsStringValue) {
+            return new DDUIXString(left.toString() + right.value, this.source);
+          }
+
+          // number + {string}
+          if (leftIsNumericValue && rightIsStringConstraint) {
+            if (right instanceof DDUIXEnumConstraint) {
+              return new DDUIXEnumConstraint(
+                right.values.map(v => new DDUIXString(right.toString() + v.value, this.source)),
+                this.source,
+              );
+            }
+
+            return new DDUIXConstraint(DDUIXValueType.String, this.source);
+          }
+
+          // {number} + string
+          // {number} + {string}
+          return new DDUIXConstraint(DDUIXValueType.String, this.source);
+        }
+
+        if (
+          left.type === DDUIXValueType.String &&
+          (rightIsNumericValue || rightIsNumericConstraint)
+        ) {
+          // string + number
+          if (leftIsStringValue && rightIsNumericValue) {
+            return new DDUIXString(left.value + right.toString(), this.source);
+          }
+
+          // {string} + number
+          if (leftIsStringConstraint && rightIsNumericValue) {
+            if (left instanceof DDUIXEnumConstraint) {
+              return new DDUIXEnumConstraint(
+                left.values.map(v => new DDUIXString(v.value + right.toString(), this.source)),
+                this.source,
+              );
+            }
+
+            return new DDUIXConstraint(DDUIXValueType.String, this.source);
+          }
+
+          // string + {number}
+          // {string} + {number}
+          return new DDUIXConstraint(DDUIXValueType.String, this.source);
         }
 
         break;
