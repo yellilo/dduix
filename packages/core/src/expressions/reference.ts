@@ -1,9 +1,5 @@
 import type { DDUIXConstraint } from "../constraints";
-import {
-  DDUIXComponentDefinition,
-  DDUIXDecoratorDefinition,
-  DDUIXDefinition,
-} from "../definitions";
+import { DDUIXDefinition } from "../definitions";
 import { DDUIXTypeError } from "../errors";
 import {
   DDUIXAttributeValueReference,
@@ -60,7 +56,7 @@ export class DDUIXReferenceExpression extends DDUIXExpression {
   }
 
   getPossibleResults(definition: DDUIXDefinition) {
-    const referencedConstraint = getReferencedConstraint(definition, this.reference);
+    const referencedConstraint = this.reference.getReferencedConstraint(definition);
     const fallbackResults = this.fallback?.getPossibleResults(definition) ?? [];
 
     const results: (DDUIXValue | DDUIXConstraint)[] = [];
@@ -69,18 +65,5 @@ export class DDUIXReferenceExpression extends DDUIXExpression {
     if (fallbackResults) results.push(...fallbackResults);
 
     return results;
-  }
-}
-
-function getReferencedConstraint(definition: DDUIXDefinition, reference: DDUIXReference) {
-  if (definition instanceof DDUIXComponentDefinition) {
-    if (reference instanceof DDUIXAttributeValueReference) {
-      const attributeDefinition = definition.attributes.get(reference.attribute);
-      return attributeDefinition?.constraint;
-    }
-  } else if (definition instanceof DDUIXDecoratorDefinition) {
-    if (reference instanceof DDUIXDecoratorValueReference) {
-      return definition.constraint;
-    }
   }
 }
