@@ -72,4 +72,8 @@ export class DDUIXEnumConstraint extends DDUIXConstraint {
 
     return str;
   }
+
+  clone() {
+    return new DDUIXEnumConstraint([...this.values], this.source);
+  }
 }

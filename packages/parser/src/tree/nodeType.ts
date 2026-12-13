@@ -20,6 +20,7 @@ import type {
   DDUIXShorthandStyleProperty,
   DDUIXLonghandStyleProperty,
   DDUIXLonghandStylePropertyParameter,
+  DDUIXExpression,
 } from "@dduix/core";
 
 export enum DDUIXNodeType {
@@ -49,6 +50,7 @@ export enum DDUIXNodeType {
   // Other
   Color,
   Constraint,
+  Expression,
   Value,
   ValueType,
   PlaceholderType,
@@ -86,6 +88,7 @@ export interface DDUIXNodeTypeDataMap {
   // Other
   [DDUIXNodeType.Color]: DDUIXColor;
   [DDUIXNodeType.Constraint]: DDUIXConstraint;
+  [DDUIXNodeType.Expression]: DDUIXExpression;
   [DDUIXNodeType.Value]: DDUIXValue;
   [DDUIXNodeType.ValueType]: DDUIXValueType;
   [DDUIXNodeType.PlaceholderType]: DDUIXPlaceholderType;

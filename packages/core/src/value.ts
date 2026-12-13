@@ -7,6 +7,14 @@ import type { DDUIXSource } from "./source";
 export abstract class DDUIXValue {
   abstract readonly type: DDUIXValueType;
 
+  get isTruthy() {
+    return Boolean(this.value);
+  }
+
+  get isFalsy() {
+    return !this.isTruthy;
+  }
+
   constructor(
     public readonly value: boolean | number | string,
     public readonly source: DDUIXSource,
@@ -23,6 +31,12 @@ export abstract class DDUIXValue {
   toJSON() {
     return this.value;
   }
+
+  abstract toString(): string;
+
+  static isNumeric(value: unknown): value is DDUIXFloat | DDUIXInteger {
+    return value instanceof DDUIXFloat || value instanceof DDUIXInteger;
+  }
 }
 
 export class DDUIXBoolean extends DDUIXValue {
@@ -33,10 +47,6 @@ export class DDUIXBoolean extends DDUIXValue {
     source: DDUIXSource,
   ) {
     super(value, source);
-  }
-
-  static negate(value: DDUIXValue) {
-    return new DDUIXBoolean(!value.value, value.source);
   }
 
   toString() {

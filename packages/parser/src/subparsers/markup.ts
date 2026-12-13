@@ -6,13 +6,13 @@ import {
   DDUIXElementAttribute,
   DDUIXElementDecorator,
   DDUIXValue,
-  DDUIXReference,
   DDUIXBoolean,
   DDUIXKeywords,
   DDUIXPunctuation,
   DDUIXNamespacedIdentifier,
   DDUIXDuplicateIdentifierError,
   DDUIXError,
+  DDUIXExpression,
 } from "@dduix/core";
 import { DDUIXRegExp } from "../regExp";
 import { DDUIXInternalSubparser } from "./subparser";
@@ -213,15 +213,25 @@ export class DDUIXInternalMarkupSubparser extends DDUIXInternalSubparser {
     return { attributes, decorators, nodes };
   }
 
+  parseValueOrExpression() {
+    const startChar = this.peek();
+
+    if (startChar === DDUIXPunctuation.ExpressionOpen) {
+      return this.subparsers.expression.parse();
+    }
+
+    return this.subparsers.value.parseValue();
+  }
+
   parseElementAttribute() {
     const start = this.position;
     const identifierNode = this.subparsers.identifier.parse(DDUIXNodeType.AttributeIdentifier);
 
-    let value: DDUIXValue | DDUIXReference = new DDUIXBoolean(true, identifierNode.source);
-    let valueNode: DDUIXNodeUnion<DDUIXNodeType.Value | DDUIXNodeType.Reference> | undefined;
+    let value: DDUIXValue | DDUIXExpression = new DDUIXBoolean(true, identifierNode.source);
+    let valueNode: DDUIXNodeUnion<DDUIXNodeType.Value | DDUIXNodeType.Expression> | undefined;
 
     if (this.accept(DDUIXPunctuation.Assignment)) {
-      valueNode = this.subparsers.value.parseValueOrReference();
+      valueNode = this.parseValueOrExpression();
       value = valueNode.data;
     }
 
@@ -240,11 +250,11 @@ export class DDUIXInternalMarkupSubparser extends DDUIXInternalSubparser {
       DDUIXNodeType.DecoratorIdentifier,
     );
 
-    let value: DDUIXValue | DDUIXReference = new DDUIXBoolean(true, identifierNode.source);
-    let valueNode: DDUIXNodeUnion<DDUIXNodeType.Value | DDUIXNodeType.Reference> | undefined;
+    let value: DDUIXValue | DDUIXExpression = new DDUIXBoolean(true, identifierNode.source);
+    let valueNode: DDUIXNodeUnion<DDUIXNodeType.Value | DDUIXNodeType.Expression> | undefined;
 
     if (this.accept(DDUIXPunctuation.Assignment)) {
-      valueNode = this.subparsers.value.parseValueOrReference();
+      valueNode = this.parseValueOrExpression();
       value = valueNode.data;
     }
 

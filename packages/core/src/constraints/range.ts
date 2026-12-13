@@ -7,6 +7,10 @@ import type { DDUIXFloat, DDUIXInteger } from "../value";
 import { DDUIXConstraint } from "./base";
 
 export class DDUIXRangeConstraint extends DDUIXConstraint {
+  get isBounded() {
+    return this.min !== null && this.max !== null;
+  }
+
   constructor(
     public type: DDUIXValueType.Float | DDUIXValueType.Integer,
     public min: DDUIXFloat | DDUIXInteger | null,
@@ -76,6 +80,10 @@ export class DDUIXRangeConstraint extends DDUIXConstraint {
     str += DDUIXPunctuation.ConstraintDomainClose;
 
     return str;
+  }
+
+  clone() {
+    return new DDUIXRangeConstraint(this.type, this.min, this.max, this.source);
   }
 }
 

@@ -1,8 +1,4 @@
 import {
-  DDUIXAttributeValueReference,
-  DDUIXDataStoreReference,
-  DDUIXDecoratorValueReference,
-  DDUIXReference,
   DDUIXString,
   DDUIXBoolean,
   DDUIXInteger,
@@ -153,16 +149,6 @@ export class DDUIXInternalValueSubparser extends DDUIXInternalSubparser {
 
   //#region Value
 
-  parseValueOrReference() {
-    const startChar = this.peek();
-
-    if (startChar === DDUIXPunctuation.ReferenceOpen) {
-      return this.parseReference();
-    }
-
-    return this.parseValue();
-  }
-
   parseValue() {
     const startChar = this.peek();
 
@@ -173,42 +159,8 @@ export class DDUIXInternalValueSubparser extends DDUIXInternalSubparser {
 
     // Other types
     return (
-      this.tryParseBooleanValue() ??
-      this.tryParseNumericValue() ??
-      this.throw("Invalid attribute value")
+      this.tryParseBooleanValue() ?? this.tryParseNumericValue() ?? this.throw("Expected value")
     );
-  }
-
-  parseReference() {
-    this.expect(DDUIXPunctuation.ReferenceOpen);
-    this.skipWhitespace();
-
-    const start = this.position;
-
-    let result: DDUIXReference;
-    const isNegated = this.accept(DDUIXPunctuation.Negation);
-
-    if (this.accept("context.")) {
-      const path = this.match(DDUIXRegExp.Identifier);
-      if (!path) this.throw("Invalid data store path");
-
-      this.advance(path.length);
-      result = new DDUIXDataStoreReference(path, true, isNegated, this.source(start));
-    } else if (this.accept("this.")) {
-      const { data: attribute } = this.subparsers.identifier.parse(
-        DDUIXNodeType.AttributeIdentifier,
-      );
-      result = new DDUIXAttributeValueReference(attribute, isNegated, this.source(start));
-    } else if (this.accept("this")) {
-      result = new DDUIXDecoratorValueReference(isNegated, this.source(start));
-    } else {
-      this.throw("Invalid reference expression");
-    }
-
-    this.skipWhitespace();
-    this.expect(DDUIXPunctuation.ReferenceClose);
-
-    return new DDUIXNode(DDUIXNodeType.Reference, result);
   }
 
   parseStringValue() {

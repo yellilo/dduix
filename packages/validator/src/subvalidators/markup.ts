@@ -9,14 +9,10 @@ import {
   DDUIXMissingAttributeError,
   DDUIXElementAttribute,
   DDUIXUnknownAttributeError,
-  DDUIXReference,
-  DDUIXDataStoreReference,
   DDUIXConstraint,
   DDUIXValue,
-  DDUIXValueType,
-  DDUIXAttributeValueReference,
-  DDUIXDecoratorValueReference,
   DDUIXNamespacedIdentifier,
+  DDUIXExpression,
 } from "@dduix/core";
 import { nativeComponentDefinitions } from "@dduix/native";
 
@@ -209,23 +205,32 @@ export class DDUIXInternalMarkupSubvalidator extends DDUIXInternalSubvalidator {
       return false;
     }
 
-    if (attribute.value instanceof DDUIXReference) {
-      // TODO: Data store type validation
-      if (attribute.value instanceof DDUIXDataStoreReference) return true;
+    if (attribute.value instanceof DDUIXExpression) {
+      let valid = true;
 
-      const constraint = this.getConstraintOfReference(attribute.value, scope);
-      if (constraint === undefined) return false;
+      const possibleResults = attribute.value.getPossibleResults(scope);
 
-      try {
-        return constraint.subsetOf(attributeDefinition.constraint, true);
-      } catch (e) {
-        if (e instanceof DDUIXError) {
-          e.source = attribute.value.source;
-          this.raise(e);
+      for (const result of possibleResults) {
+        if (result instanceof DDUIXConstraint) {
+          try {
+            result.subsetOf(attributeDefinition.constraint, true);
+          } catch (e) {
+            if (e instanceof DDUIXError) {
+              e.source = attribute.value.source;
+              this.raise(e);
+              valid = false;
+            }
+          }
+
+          continue;
+        }
+
+        if (!this.validateAttributeValue(attributeDefinition.constraint, result)) {
+          valid = false;
         }
       }
 
-      return false;
+      return valid;
     }
 
     return this.validateAttributeValue(attributeDefinition.constraint, attribute.value);
@@ -239,45 +244,6 @@ export class DDUIXInternalMarkupSubvalidator extends DDUIXInternalSubvalidator {
     }
 
     return false;
-  }
-
-  getConstraintOfReference(reference: DDUIXReference, scope: MarkupContainerDefinition) {
-    if (reference.isNegated) {
-      return new DDUIXConstraint(DDUIXValueType.Boolean, reference.source);
-    }
-
-    if (
-      scope instanceof DDUIXComponentDefinition &&
-      reference instanceof DDUIXAttributeValueReference
-    ) {
-      const referencedAttributeDefinition = scope.attributes.get(reference.attribute);
-
-      if (!referencedAttributeDefinition) {
-        this.raise(
-          new DDUIXUnknownAttributeError(
-            `No attribute named "${reference.attribute}" exists`,
-            reference.source,
-          ),
-        );
-        return;
-      }
-
-      return referencedAttributeDefinition.constraint;
-    }
-
-    if (
-      scope instanceof DDUIXDecoratorDefinition &&
-      reference instanceof DDUIXDecoratorValueReference
-    ) {
-      return scope.constraint;
-    }
-
-    this.raise(
-      new DDUIXReferenceError(
-        "Referenced value is not available in the current scope",
-        reference.source,
-      ),
-    );
   }
 
   //#endregion

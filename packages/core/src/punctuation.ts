@@ -1,6 +1,8 @@
+/* eslint-disable @typescript-eslint/no-duplicate-enum-values */
 export enum DDUIXPunctuation {
   Asterisk = "*",
   At = "@",
+  And = "&",
   Bar = "|",
   Colon = ":",
   Comma = ",",
@@ -9,6 +11,7 @@ export enum DDUIXPunctuation {
   Exclamation = "!",
   Hash = "#",
   Minus = "-",
+  Plus = "+",
   Semicolon = ";",
   Question = "?",
 
@@ -67,6 +70,9 @@ export enum DDUIXPunctuation {
   ConstraintDomainOpen = LeftAngleBracket,
   ConstraintDomainClose = RightAngleBracket,
 
+  ExpressionOpen = LeftCurlyBracket,
+  ExpressionClose = RightCurlyBracket,
+
   ReferenceOpen = LeftCurlyBracket,
   ReferenceClose = RightCurlyBracket,
 
@@ -81,4 +87,29 @@ export enum DDUIXPunctuation {
 
   StyleDeclarationOpen = LeftCurlyBracket,
   StyleDeclarationClose = RightCurlyBracket,
+
+  // Operators
+  LeftGroupingOperator = LeftRoundBracket,
+  RightGroupingOperator = RightRoundBracket,
+
+  LeftTernaryOperator = Question,
+  RightTernaryOperator = Colon,
+
+  AndOperator = And + And,
+  OrOperator = Bar + Bar,
+
+  AddOperator = Plus,
+  SubtractOperator = Minus,
+  DivideOperator = Slash,
+  MultiplyOperator = Asterisk,
+
+  EqualOperator = Equals + Equals,
+  NotEqualOperator = Negation + Equals,
+
+  LessThanOperator = "<",
+  LessThanOrEqualOperator = LessThanOperator + Equals,
+  GreaterThanOperator = ">",
+  GreaterThanOrEqualOperator = GreaterThanOperator + Equals,
+
+  NullCoalescingOperator = Question + Question,
 }

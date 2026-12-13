@@ -1,13 +1,8 @@
-import {
-  DDUIXDataStoreReference,
-  DDUIXElementAttribute,
-  DDUIXIdentifierMap,
-  DDUIXValue,
-} from "@dduix/core";
+import { DDUIXElementAttribute, DDUIXIdentifierMap, DDUIXValue } from "@dduix/core";
 import type { DDUIXNativeComponentDefinition } from "@dduix/native";
 
 export interface DDUIXLayoutElementAttribute extends DDUIXElementAttribute {
-  value: DDUIXValue | DDUIXDataStoreReference;
+  value: DDUIXValue;
 }
 
 export type DDUIXLayoutElementAttributes = DDUIXIdentifierMap<DDUIXLayoutElementAttribute>;

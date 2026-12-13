@@ -54,4 +54,17 @@ export class DDUIXConstraint {
   toString() {
     return DDUIXKeywords.ValueType.getKeyword(this.type)!;
   }
+
+  clone() {
+    return new DDUIXConstraint(this.type, this.source);
+  }
+
+  static isNumeric(
+    value: unknown,
+  ): value is DDUIXConstraint & { type: DDUIXValueType.Float | DDUIXValueType.Integer } {
+    return (
+      value instanceof DDUIXConstraint &&
+      (value.type === DDUIXValueType.Float || value.type === DDUIXValueType.Integer)
+    );
+  }
 }

@@ -7,14 +7,14 @@ import {
   DDUIXSource,
   DDUIXMarkup,
   DDUIXCycleError,
+  DDUIXReferenceError,
+  DDUIXValue,
+  DDUIXComponentExpressionEvaluationContext,
+  DDUIXDecoratorExpressionEvaluationContext,
 } from "@dduix/core";
 import { nativeComponentDefinitions, DDUIXNativeComponentDefinition } from "@dduix/native";
 
-import {
-  DDUIXLayoutElement,
-  type DDUIXLayoutElementAttributes,
-  type DDUIXLayoutElementAttribute,
-} from "../layoutElement";
+import { DDUIXLayoutElement, type DDUIXLayoutElementAttributes } from "../layoutElement";
 import { DDUIXInternalSubcompiler } from "./base";
 
 export class DDUIXInternalMarkupSubcompiler extends DDUIXInternalSubcompiler {
@@ -31,7 +31,13 @@ export class DDUIXInternalMarkupSubcompiler extends DDUIXInternalSubcompiler {
   getComponentDefinition(identifier: DDUIXNamespacedIdentifier) {
     const componentDefinitions = this.definitions.components;
 
-    return componentDefinitions.get(identifier) ?? nativeComponentDefinitions.get(identifier);
+    const definition =
+      componentDefinitions.get(identifier) ?? nativeComponentDefinitions.get(identifier);
+    if (!definition) {
+      throw new DDUIXReferenceError(`Component "${identifier}" is not defined`, identifier.source);
+    }
+
+    return definition;
   }
 
   //#region Element Expansion
@@ -59,7 +65,7 @@ export class DDUIXInternalMarkupSubcompiler extends DDUIXInternalSubcompiler {
   }
 
   expandComponentElement(element: DDUIXElement): DDUIXLayoutElement[] {
-    const componentDefinition = this.getComponentDefinition(element.component)!;
+    const componentDefinition = this.getComponentDefinition(element.component);
 
     this.detectComponentCycle(element);
 
@@ -140,8 +146,12 @@ export class DDUIXInternalMarkupSubcompiler extends DDUIXInternalSubcompiler {
         this.#targets.set(placeholder, currentTarget);
       }
 
+      const evaluationContext = new DDUIXDecoratorExpressionEvaluationContext(
+        decorator.value as DDUIXValue,
+      );
+
       for (const e of markup) {
-        e.resolveDecoratorValueReferences(decorator.value as DDUIXLayoutElementAttribute["value"]);
+        e.evaluateAttributeExpressions(evaluationContext);
       }
 
       currentTarget = markup.body;
@@ -155,9 +165,11 @@ export class DDUIXInternalMarkupSubcompiler extends DDUIXInternalSubcompiler {
   //#region Ancestor Tree
 
   assignOwnership(markup: DDUIXMarkup, owner: DDUIXElement) {
+    const evaluationContext = new DDUIXComponentExpressionEvaluationContext(owner.attributes);
+
     for (const e of markup) {
       this.#owners.set(e, owner);
-      e.resolveAttributeValueReferences(owner.attributes);
+      e.evaluateAttributeExpressions(evaluationContext);
     }
   }
 

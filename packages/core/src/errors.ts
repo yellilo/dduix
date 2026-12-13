@@ -11,6 +11,7 @@ export class DDUIXError extends Error {
 }
 
 export class DDUIXCycleError extends DDUIXError {}
+export class DDUIXDivisionByZeroError extends DDUIXError {}
 export class DDUIXDuplicateIdentifierError extends DDUIXError {}
 export class DDUIXIncompatibleDecoratorError extends DDUIXError {}
 export class DDUIXMissingAttributeError extends DDUIXError {}

@@ -1,14 +1,8 @@
 import { DDUIXPlaceholderType } from "../enums";
-import { DDUIXError, DDUIXReferenceError, DDUIXTypeError } from "../errors";
+import { DDUIXError } from "../errors";
+import { DDUIXExpression, type DDUIXExpressionEvaluationContext } from "../expressions";
 import { DDUIXIdentifierMap, DDUIXNamespacedIdentifier } from "../identifiers";
-import {
-  DDUIXAttributeValueReference,
-  DDUIXDataStoreReference,
-  DDUIXDecoratorValueReference,
-  DDUIXReference,
-} from "../references";
 import { DDUIXSource } from "../source";
-import { DDUIXBoolean, DDUIXValue } from "../value";
 
 import { DDUIXElementAttribute, DDUIXElementDecorator } from "./attribute";
 
@@ -31,91 +25,38 @@ export class DDUIXElement {
     );
 
     if (this.children) {
-      clone.children = this.children.map((child) => child.clone());
+      clone.children = this.children.map(child => child.clone());
     }
 
     return clone;
   }
 
-  private resolveValueReference(
-    attribute: DDUIXElementAttribute,
-    reference: DDUIXReference,
-    value: DDUIXValue | DDUIXDataStoreReference,
-  ) {
-    if (reference.isNegated) {
-      if (value instanceof DDUIXDataStoreReference) {
-        value = DDUIXDataStoreReference.negate(value);
-      } else {
-        value = DDUIXBoolean.negate(value);
-      }
-    }
-
-    const newAttribute = new DDUIXElementAttribute(attribute.identifier, value, attribute.source);
-
-    const map = attribute instanceof DDUIXElementDecorator ? this.decorators : this.attributes;
-    map.add(newAttribute);
-  }
-
-  private resolveAttributeValueReference(
-    componentAttributes: DDUIXIdentifierMap<DDUIXElementAttribute>,
-    attribute: DDUIXElementAttribute,
-  ) {
-    const reference = attribute.value as DDUIXAttributeValueReference;
-
-    if (!componentAttributes.has(reference.attribute)) {
-      throw new DDUIXReferenceError(
-        `No attribute named "${reference.attribute}" exists`,
-        reference.source,
-      );
-    }
-
-    const { value } = componentAttributes.get(reference.attribute)!;
-
-    if (value instanceof DDUIXReference) {
-      throw new TypeError("Unresolved reference");
-    }
-
-    this.resolveValueReference(attribute, reference, value);
-  }
-
-  resolveAttributeValueReferences(componentAttributes: DDUIXIdentifierMap<DDUIXElementAttribute>) {
+  evaluateExpressions(context: DDUIXExpressionEvaluationContext) {
     for (const attribute of this.attributes) {
-      if (attribute.value instanceof DDUIXAttributeValueReference) {
-        this.resolveAttributeValueReference(componentAttributes, attribute);
-      } else if (attribute.value instanceof DDUIXDecoratorValueReference) {
-        throw new DDUIXTypeError(`Unexpected decorator value reference`, attribute.value.source);
+      if (attribute.value instanceof DDUIXExpression) {
+        const value = attribute.value.evaluate(context);
+
+        const evaluatedAttribute = new DDUIXElementAttribute(
+          attribute.identifier,
+          value,
+          attribute.source,
+        );
+
+        this.attributes.add(evaluatedAttribute);
       }
     }
 
     for (const decorator of this.decorators) {
-      if (decorator.value instanceof DDUIXAttributeValueReference) {
-        this.resolveAttributeValueReference(componentAttributes, decorator);
-      } else if (decorator.value instanceof DDUIXDecoratorValueReference) {
-        throw new DDUIXTypeError(`Unexpected decorator value reference`, decorator.value.source);
-      }
-    }
-  }
+      if (decorator.value instanceof DDUIXExpression) {
+        const value = decorator.value.evaluate(context);
 
-  resolveDecoratorValueReferences(decoratorValue: DDUIXValue | DDUIXDataStoreReference) {
-    for (const attribute of this.attributes) {
-      if (attribute.value instanceof DDUIXDecoratorValueReference) {
-        this.resolveValueReference(attribute, attribute.value, decoratorValue);
-      } else if (attribute.value instanceof DDUIXAttributeValueReference) {
-        throw new DDUIXTypeError(
-          `Unexpected component attribute value reference`,
-          attribute.value.source,
+        const evaluatedDecorator = new DDUIXElementDecorator(
+          decorator.identifier,
+          value,
+          decorator.source,
         );
-      }
-    }
 
-    for (const decorator of this.decorators) {
-      if (decorator.value instanceof DDUIXDecoratorValueReference) {
-        this.resolveValueReference(decorator, decorator.value, decoratorValue);
-      } else if (decorator.value instanceof DDUIXAttributeValueReference) {
-        throw new DDUIXTypeError(
-          `Unexpected component attribute value reference`,
-          decorator.value.source,
-        );
+        this.decorators.add(evaluatedDecorator);
       }
     }
   }
