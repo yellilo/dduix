@@ -63,12 +63,12 @@ export abstract class DDUIXInternalSubparser {
     return this.parser.startsWith(searchString);
   }
 
-  accept(searchString: string) {
-    return this.parser.accept(searchString);
+  accept(searchString: string, allowPrecedingWhitespace?: boolean) {
+    return this.parser.accept(searchString, allowPrecedingWhitespace);
   }
 
-  expect(searchString: string) {
-    return this.parser.expect(searchString);
+  expect(searchString: string, allowPrecedingWhitespace?: boolean) {
+    return this.parser.expect(searchString, allowPrecedingWhitespace);
   }
 
   skipPast(searchString: string) {

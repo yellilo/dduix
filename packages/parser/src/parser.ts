@@ -99,7 +99,7 @@ export class DDUIXInternalParser {
   }
 
   skipWhitespace() {
-    const name = this.match(DDUIXRegExp.Whitespace);
+    const name = this.matchWhitespace();
     if (!name) return false;
 
     this.advance(name.length);
@@ -164,6 +164,10 @@ export class DDUIXInternalParser {
     return DDUIXRegExp.match(this.slice(), regexp, DDUIXRegExpAnchor.Start)?.[0];
   }
 
+  matchWhitespace() {
+    return this.match(DDUIXRegExp.Whitespace);
+  }
+
   slice(length?: number) {
     const { offset } = this.#position;
 
@@ -180,7 +184,11 @@ export class DDUIXInternalParser {
    *
    * Otherwise, return false and do not update `position`.
    */
-  accept(searchString: string) {
+  accept(searchString: string, allowPrecedingWhitespace = false) {
+    if (allowPrecedingWhitespace) {
+      searchString = this.matchWhitespace() + searchString;
+    }
+
     if (this.startsWith(searchString)) {
       this.advance(searchString.length);
       return true;
@@ -194,8 +202,8 @@ export class DDUIXInternalParser {
    *
    * Otherwise, throw an error.
    */
-  expect(searchString: string) {
-    if (this.accept(searchString)) return;
+  expect(searchString: string, allowPrecedingWhitespace = false) {
+    if (this.accept(searchString, allowPrecedingWhitespace)) return;
 
     this.throw(`Expected "${searchString}"`);
   }

@@ -17,7 +17,7 @@ import { DDUIXNode, DDUIXNodeType } from "../tree";
 
 import { DDUIXInternalSubparser } from "./subparser";
 
-/*
+/* Precedence
 ()
 !
 / *
@@ -82,9 +82,8 @@ export class DDUIXInternalExpressionSubparser extends DDUIXInternalSubparser {
     const start = this.position;
 
     let leftNode = this.parseLogicalAndOrAbove();
-    this.skipWhitespace();
 
-    while (this.accept(DDUIXPunctuation.OrOperator)) {
+    while (this.accept(DDUIXPunctuation.OrOperator, true)) {
       const rightNode = this.parseLogicalAndOrAbove();
 
       const orExpression = new DDUIXLogicalExpression(
@@ -99,8 +98,6 @@ export class DDUIXInternalExpressionSubparser extends DDUIXInternalSubparser {
       orNode.addChild(rightNode);
 
       leftNode = orNode;
-
-      this.skipWhitespace();
     }
 
     return leftNode;
@@ -111,9 +108,8 @@ export class DDUIXInternalExpressionSubparser extends DDUIXInternalSubparser {
     const start = this.position;
 
     let leftNode = this.parseEqualityOrAbove();
-    this.skipWhitespace();
 
-    while (this.accept(DDUIXPunctuation.AndOperator)) {
+    while (this.accept(DDUIXPunctuation.AndOperator, true)) {
       const rightNode = this.parseEqualityOrAbove();
 
       const andExpression = new DDUIXLogicalExpression(
@@ -128,8 +124,6 @@ export class DDUIXInternalExpressionSubparser extends DDUIXInternalSubparser {
       andNode.addChild(rightNode);
 
       leftNode = andNode;
-
-      this.skipWhitespace();
     }
 
     return leftNode;
@@ -146,13 +140,11 @@ export class DDUIXInternalExpressionSubparser extends DDUIXInternalSubparser {
     let leftNode = this.parseRelationalOrAbove();
 
     while (true) {
-      this.skipWhitespace();
-
       let operator: DDUIXComparisonOperator | undefined;
 
-      if (this.accept(DDUIXPunctuation.EqualOperator)) {
+      if (this.accept(DDUIXPunctuation.EqualOperator, true)) {
         operator = DDUIXComparisonOperator.Equal;
-      } else if (this.accept(DDUIXPunctuation.NotEqualOperator)) {
+      } else if (this.accept(DDUIXPunctuation.NotEqualOperator, true)) {
         operator = DDUIXComparisonOperator.NotEqual;
       }
 
@@ -184,17 +176,15 @@ export class DDUIXInternalExpressionSubparser extends DDUIXInternalSubparser {
     let leftNode = this.parseAdditiveOrAbove();
 
     while (true) {
-      this.skipWhitespace();
-
       let operator: DDUIXComparisonOperator | undefined;
 
-      if (this.accept(DDUIXPunctuation.LessThanOrEqualOperator)) {
+      if (this.accept(DDUIXPunctuation.LessThanOrEqualOperator, true)) {
         operator = DDUIXComparisonOperator.LessThanOrEqual;
-      } else if (this.accept(DDUIXPunctuation.LessThanOperator)) {
+      } else if (this.accept(DDUIXPunctuation.LessThanOperator, true)) {
         operator = DDUIXComparisonOperator.LessThan;
-      } else if (this.accept(DDUIXPunctuation.GreaterThanOrEqualOperator)) {
+      } else if (this.accept(DDUIXPunctuation.GreaterThanOrEqualOperator, true)) {
         operator = DDUIXComparisonOperator.GreaterThanOrEqual;
-      } else if (this.accept(DDUIXPunctuation.GreaterThanOperator)) {
+      } else if (this.accept(DDUIXPunctuation.GreaterThanOperator, true)) {
         operator = DDUIXComparisonOperator.GreaterThan;
       }
 
@@ -229,13 +219,11 @@ export class DDUIXInternalExpressionSubparser extends DDUIXInternalSubparser {
     let leftNode = this.parseMultiplicativeOrAbove();
 
     while (true) {
-      this.skipWhitespace();
-
       let operator: DDUIXArithmeticOperator | undefined;
 
-      if (this.accept(DDUIXPunctuation.AddOperator)) {
+      if (this.accept(DDUIXPunctuation.AddOperator, true)) {
         operator = DDUIXArithmeticOperator.Add;
-      } else if (this.accept(DDUIXPunctuation.SubtractOperator)) {
+      } else if (this.accept(DDUIXPunctuation.SubtractOperator, true)) {
         operator = DDUIXArithmeticOperator.Subtract;
       }
 
@@ -266,13 +254,11 @@ export class DDUIXInternalExpressionSubparser extends DDUIXInternalSubparser {
     let leftNode = this.parseNegationOrAbove();
 
     while (true) {
-      this.skipWhitespace();
-
       let operator: DDUIXArithmeticOperator | undefined;
 
-      if (this.accept(DDUIXPunctuation.DivideOperator)) {
+      if (this.accept(DDUIXPunctuation.DivideOperator, true)) {
         operator = DDUIXArithmeticOperator.Divide;
-      } else if (this.accept(DDUIXPunctuation.MultiplyOperator)) {
+      } else if (this.accept(DDUIXPunctuation.MultiplyOperator, true)) {
         operator = DDUIXArithmeticOperator.Multiply;
       }
 
@@ -319,16 +305,15 @@ export class DDUIXInternalExpressionSubparser extends DDUIXInternalSubparser {
       return negationNode;
     }
 
-    return this.parseBase();
+    return this.parseGroupingOrAbove();
   }
 
   //#endregion
 
-  //#region Primary
+  //#region Grouping
 
-  private parseBase(): DDUIXNode<DDUIXNodeType.Expression> {
+  private parseGroupingOrAbove(): DDUIXNode<DDUIXNodeType.Expression> {
     this.skipWhitespace();
-    const start = this.position;
 
     if (this.accept(DDUIXPunctuation.LeftGroupingOperator)) {
       const groupedNode = this.parseTernaryOrAbove();
@@ -339,10 +324,20 @@ export class DDUIXInternalExpressionSubparser extends DDUIXInternalSubparser {
       return groupedNode;
     }
 
+    return this.parseBase();
+  }
+
+  //#endregion
+
+  //#region Base
+
+  private parseBase(): DDUIXNode<DDUIXNodeType.Expression> {
+    this.skipWhitespace();
+    const start = this.position;
+
     const referenceNode = this.tryParseReference();
     if (referenceNode) {
-      this.skipWhitespace();
-      if (this.accept(DDUIXPunctuation.NullCoalescingOperator)) {
+      if (this.accept(DDUIXPunctuation.NullCoalescingOperator, true)) {
         const fallbackNode = this.parseLogicalOrOrAbove();
 
         const referenceExpression = new DDUIXReferenceExpression(
@@ -373,7 +368,6 @@ export class DDUIXInternalExpressionSubparser extends DDUIXInternalSubparser {
   }
 
   tryParseReference() {
-    this.skipWhitespace();
     const start = this.position;
 
     if (this.accept("this.")) {
