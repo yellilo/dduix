@@ -73,9 +73,6 @@ export enum DDUIXPunctuation {
   ExpressionOpen = LeftCurlyBracket,
   ExpressionClose = RightCurlyBracket,
 
-  ReferenceOpen = LeftCurlyBracket,
-  ReferenceClose = RightCurlyBracket,
-
   MarkupOpen = LeftCurlyBracket,
   MarkupClose = RightCurlyBracket,
 
