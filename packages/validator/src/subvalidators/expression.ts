@@ -9,6 +9,7 @@ import {
   DDUIXValueType,
   DDUIXTypeError,
   DDUIXArithmeticOperator,
+  DDUIXComparisonOperator,
   DDUIXDivisionByZeroError,
   DDUIXNegationExpression,
   DDUIXReferenceExpression,
@@ -67,10 +68,33 @@ export class DDUIXInternalExpressionSubvalidator extends DDUIXInternalSubvalidat
     expression: DDUIXComparisonExpression,
     scope: MarkupContainerDefinition,
   ): boolean {
-    const leftValid = this.validate(expression.left, scope);
-    const rightValid = this.validate(expression.right, scope);
+    const { operator, left, right } = expression;
 
-    return leftValid && rightValid;
+    const leftValid = this.validate(left, scope);
+    const rightValid = this.validate(right, scope);
+
+    if (
+      operator === DDUIXComparisonOperator.Equal ||
+      operator === DDUIXComparisonOperator.NotEqual
+    ) {
+      return leftValid && rightValid;
+    }
+
+    let operandsValid = true;
+
+    const leftResults = left.getPossibleResults(scope);
+    const rightResults = right.getPossibleResults(scope);
+    for (const result of [...leftResults, ...rightResults]) {
+      if (result.type === DDUIXValueType.Float) continue;
+      if (result.type === DDUIXValueType.Integer) continue;
+
+      this.raise(
+        new DDUIXTypeError("Expected numeric operands in comparison expression", result.source),
+      );
+      operandsValid = false;
+    }
+
+    return leftValid && rightValid && operandsValid;
   }
 
   private validateArithmetic(
