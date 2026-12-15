@@ -17,11 +17,14 @@ export class DDUIXComponentDefinition extends DDUIXDefinition {
   }
 
   toString() {
-    let content = `component ${this.identifier} `;
+    let content = `component ${this.identifier}`;
 
-    content += DDUIXPunctuation.AttributeDefinitionsOpen;
-    content += this.attributes.values.join(DDUIXPunctuation.Comma + " ");
-    content += DDUIXPunctuation.AttributeDefinitionsClose;
+    if (this.attributes.size > 0) {
+      content += " ";
+      content += DDUIXPunctuation.AttributeDefinitionsOpen;
+      content += this.attributes.values.join(DDUIXPunctuation.Comma + " ");
+      content += DDUIXPunctuation.AttributeDefinitionsClose;
+    }
 
     return content;
   }

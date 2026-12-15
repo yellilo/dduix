@@ -142,33 +142,34 @@ export class DDUIXInternalDefinitionSubparser extends DDUIXInternalSubparser {
     const nodes: DDUIXNode<DDUIXNodeType.AttributeDefinition>[] = [];
     const attributes = new DDUIXIdentifierMap<DDUIXAttributeDefinition>();
 
-    this.expect(DDUIXPunctuation.AttributeDefinitionsOpen);
-    this.skipWhitespace();
-
-    while (!this.accept(DDUIXPunctuation.AttributeDefinitionsClose)) {
-      const attributeDefinitionNode = this.parseAttributeDefinition();
-      const attribute = attributeDefinitionNode.data;
-
-      nodes.push(attributeDefinitionNode);
-
-      if (attributes.has(attribute)) {
-        this.errors.push(
-          new DDUIXDuplicateIdentifierError(
-            `An attribute with the identifier "${attribute.identifier}" has already been defined`,
-            attribute.identifier.source,
-          ),
-        );
-      } else {
-        attributes.add(attribute);
-      }
-
+    if (this.accept(DDUIXPunctuation.AttributeDefinitionsOpen)) {
       this.skipWhitespace();
 
-      if (this.accept(DDUIXPunctuation.Comma)) {
+      while (!this.accept(DDUIXPunctuation.AttributeDefinitionsClose)) {
+        const attributeDefinitionNode = this.parseAttributeDefinition();
+        const attribute = attributeDefinitionNode.data;
+
+        nodes.push(attributeDefinitionNode);
+
+        if (attributes.has(attribute)) {
+          this.errors.push(
+            new DDUIXDuplicateIdentifierError(
+              `An attribute with the identifier "${attribute.identifier}" has already been defined`,
+              attribute.identifier.source,
+            ),
+          );
+        } else {
+          attributes.add(attribute);
+        }
+
         this.skipWhitespace();
-      } else {
-        this.expect(DDUIXPunctuation.AttributeDefinitionsClose);
-        break;
+
+        if (this.accept(DDUIXPunctuation.Comma)) {
+          this.skipWhitespace();
+        } else {
+          this.expect(DDUIXPunctuation.AttributeDefinitionsClose);
+          break;
+        }
       }
     }
 
