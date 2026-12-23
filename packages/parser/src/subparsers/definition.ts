@@ -6,7 +6,6 @@ import {
   DDUIXRootDefinition,
   DDUIXDuplicateIdentifierError,
   DDUIXPunctuation,
-  DDUIXValue,
   DDUIXTypeError,
 } from "@dduix/core";
 
@@ -43,7 +42,7 @@ export class DDUIXInternalDefinitionSubparser extends DDUIXInternalSubparser {
 
     this.skipWhitespace();
 
-    let defaultValue: DDUIXValue | null = null;
+    let defaultValueNode: DDUIXNode<DDUIXNodeType.Value> | undefined;
 
     if (this.accept(DDUIXPunctuation.Assignment)) {
       if (isNullable) {
@@ -56,10 +55,10 @@ export class DDUIXInternalDefinitionSubparser extends DDUIXInternalSubparser {
       this.skipWhitespace();
 
       const valueNode = this.subparsers.value.parseValue();
-      const value = valueNode.data;
-
-      defaultValue = value;
+      defaultValueNode = valueNode;
     }
+
+    const defaultValue = defaultValueNode?.data ?? null;
 
     const definition = new DDUIXAttributeDefinition(
       identifierNode.data,
@@ -72,6 +71,7 @@ export class DDUIXInternalDefinitionSubparser extends DDUIXInternalSubparser {
     const node = new DDUIXNode(DDUIXNodeType.AttributeDefinition, definition);
     node.addChild(identifierNode);
     node.addChild(constraintNode);
+    if (defaultValueNode) node.addChild(defaultValueNode);
 
     return node;
   }
