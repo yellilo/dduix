@@ -55,6 +55,10 @@ export abstract class DDUIXInternalSubparser {
     return this.parser.match(regexp);
   }
 
+  matchBefore(regexp: RegExp) {
+    return this.parser.matchBefore(regexp);
+  }
+
   slice(length?: number) {
     return this.parser.slice(length);
   }

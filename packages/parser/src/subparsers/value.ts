@@ -27,6 +27,7 @@ export class DDUIXInternalValueSubparser extends DDUIXInternalSubparser {
       DDUIXRegExp.Whitespace,
       DDUIXPunctuation.ConstraintDomainOpen,
       DDUIXPunctuation.Assignment,
+      DDUIXPunctuation.Slash,
       DDUIXPunctuation.Comma,
       DDUIXPunctuation.AttributeDefinitionsClose,
     );

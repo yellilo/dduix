@@ -1,6 +1,8 @@
 import {
+  DDUIXComment,
   DDUIXDefinitions,
   DDUIXError,
+  DDUIXPunctuation,
   DDUIXSource,
   DDUIXSourcePosition,
   DDUIXSyntaxError,
@@ -8,7 +10,8 @@ import {
 
 import { DDUIXRegExp, DDUIXRegExpAnchor } from "./regExp";
 import { DDUIXInternalSubparsers } from "./subparsers";
-import { DDUIXTree } from "./tree";
+import { DDUIXNode, DDUIXNodeType, DDUIXTree } from "./tree";
+import { getDocumentationFromComments } from "./documentation";
 
 export class DDUIXInternalParser {
   readonly subparsers = new DDUIXInternalSubparsers(this);
@@ -55,12 +58,23 @@ export class DDUIXInternalParser {
   }
 
   parseFile() {
-    this.skipWhitespace();
     const tree = new DDUIXTree();
     if (this.file) this.trees.set(this.file, tree);
 
+    let commentNodes = this.parseComments();
+    tree.children.push(...commentNodes);
+
     while (this.position.offset < this.input.length) {
+      const documentation = getDocumentationFromComments(
+        commentNodes.map(n => n.data),
+        this.position.line,
+      );
+
       const definitionNode = this.subparsers.definition.parse();
+
+      if (documentation) {
+        definitionNode.data.documentation = documentation;
+      }
 
       try {
         tree.children.push(definitionNode);
@@ -70,7 +84,8 @@ export class DDUIXInternalParser {
         else throw e;
       }
 
-      this.skipWhitespace();
+      commentNodes = this.parseComments();
+      tree.children.push(...commentNodes);
     }
   }
 
@@ -164,6 +179,14 @@ export class DDUIXInternalParser {
     return DDUIXRegExp.match(this.slice(), regexp, DDUIXRegExpAnchor.Start)?.[0];
   }
 
+  matchBefore(regexp: RegExp) {
+    return DDUIXRegExp.match(
+      this.input.slice(0, this.#position.offset),
+      regexp,
+      DDUIXRegExpAnchor.End,
+    )?.[0];
+  }
+
   matchWhitespace() {
     return this.match(DDUIXRegExp.Whitespace) ?? "";
   }
@@ -214,6 +237,33 @@ export class DDUIXInternalParser {
 
     this.advance(index + searchString.length);
     return true;
+  }
+
+  parseComments() {
+    const nodes: DDUIXNode<DDUIXNodeType.Comment>[] = [];
+
+    this.skipWhitespace();
+
+    while (this.startsWith(DDUIXPunctuation.CommentPrefix)) {
+      const node = this.parseComment();
+      nodes.push(node);
+
+      this.skipWhitespace();
+    }
+
+    return nodes;
+  }
+
+  parseComment() {
+    const start = this.position;
+    const isTrailing = this.matchBefore(/(^|\n)\s*/) === undefined;
+
+    this.expect(DDUIXPunctuation.CommentPrefix);
+
+    const content = this.popUntil("\n").trim();
+    const comment = new DDUIXComment(content, isTrailing, this.source(start));
+
+    return new DDUIXNode(DDUIXNodeType.Comment, comment);
   }
 
   throw(message: string, start?: DDUIXSourcePosition): never {

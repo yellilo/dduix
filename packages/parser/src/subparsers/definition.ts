@@ -10,7 +10,8 @@ import {
 } from "@dduix/core";
 
 import { DDUIXInternalSubparser } from "./subparser";
-import { DDUIXNode, DDUIXNodeType } from "../tree";
+import { DDUIXNode, DDUIXNodeType, type DDUIXNodeUnion } from "../tree";
+import { getDocumentationFromComments } from "../documentation";
 
 export class DDUIXInternalDefinitionSubparser extends DDUIXInternalSubparser {
   parse() {
@@ -139,15 +140,25 @@ export class DDUIXInternalDefinitionSubparser extends DDUIXInternalSubparser {
   }
 
   parseComponentAttributeDefinitions() {
-    const nodes: DDUIXNode<DDUIXNodeType.AttributeDefinition>[] = [];
+    const nodes: DDUIXNodeUnion<DDUIXNodeType.AttributeDefinition | DDUIXNodeType.Comment>[] = [];
     const attributes = new DDUIXIdentifierMap<DDUIXAttributeDefinition>();
 
     if (this.accept(DDUIXPunctuation.AttributeDefinitionsOpen)) {
-      this.skipWhitespace();
+      let commentNodes = this.parser.parseComments();
+      nodes.push(...commentNodes);
 
       while (!this.accept(DDUIXPunctuation.AttributeDefinitionsClose)) {
+        const documentation = getDocumentationFromComments(
+          commentNodes.map(n => n.data),
+          this.position.line,
+        );
+
         const attributeDefinitionNode = this.parseAttributeDefinition();
         const attribute = attributeDefinitionNode.data;
+
+        if (documentation) {
+          attribute.documentation = documentation;
+        }
 
         nodes.push(attributeDefinitionNode);
 
@@ -162,10 +173,12 @@ export class DDUIXInternalDefinitionSubparser extends DDUIXInternalSubparser {
           attributes.add(attribute);
         }
 
-        this.skipWhitespace();
+        commentNodes = this.parser.parseComments();
+        nodes.push(...commentNodes);
 
         if (this.accept(DDUIXPunctuation.Comma)) {
-          this.skipWhitespace();
+          commentNodes = this.parser.parseComments();
+          nodes.push(...commentNodes);
         } else {
           this.expect(DDUIXPunctuation.AttributeDefinitionsClose);
           break;

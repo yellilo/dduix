@@ -1,4 +1,5 @@
 export * from "./color";
+export * from "./comment";
 export * from "./constraints";
 export * from "./definitions";
 export * from "./enums";

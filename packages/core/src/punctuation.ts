@@ -28,6 +28,7 @@ export enum DDUIXPunctuation {
   // Slashes
   Slash = "/",
   BackSlash = "\\",
+  CommentPrefix = Slash + Slash,
 
   // Brackets
   LeftAngleBracket = "<",
