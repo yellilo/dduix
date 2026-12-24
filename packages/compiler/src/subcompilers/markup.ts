@@ -151,7 +151,7 @@ export class DDUIXInternalMarkupSubcompiler extends DDUIXInternalSubcompiler {
       );
 
       for (const e of markup) {
-        e.evaluateAttributeExpressions(evaluationContext);
+        e.evaluateExpressions(evaluationContext);
       }
 
       currentTarget = markup.body;
@@ -169,7 +169,7 @@ export class DDUIXInternalMarkupSubcompiler extends DDUIXInternalSubcompiler {
 
     for (const e of markup) {
       this.#owners.set(e, owner);
-      e.evaluateAttributeExpressions(evaluationContext);
+      e.evaluateExpressions(evaluationContext);
     }
   }
 
