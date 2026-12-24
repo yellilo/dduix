@@ -34,12 +34,30 @@ export class DDUIXNode<T extends DDUIXNodeType = DDUIXNodeType> {
   *getAncestorIterator<T extends DDUIXNodeType>(...types: T[]) {
     for (let ancestor = this.parent; ancestor !== undefined; ancestor = ancestor.parent) {
       if (types.includes(ancestor.type as T)) {
-        yield ancestor as DDUIXNodeUnion<T> | undefined;
+        yield ancestor as DDUIXNodeUnion<T>;
       }
     }
   }
 
   getAncestor<T extends DDUIXNodeType>(...types: T[]) {
     return this.getAncestorIterator(...types).next().value ?? undefined;
+  }
+
+  *getDescendantIterator<T extends DDUIXNodeType>(
+    ...types: T[]
+  ): Generator<DDUIXNodeUnion<T>, void, unknown> {
+    if (!this.children) return;
+
+    for (const child of this.children) {
+      if (types.includes(child.type as T)) {
+        yield child as DDUIXNodeUnion<T>;
+      }
+
+      yield* child.getDescendantIterator(...types);
+    }
+  }
+
+  getDescendant<T extends DDUIXNodeType>(...types: T[]) {
+    return this.getDescendantIterator(...types).next().value ?? undefined;
   }
 }
