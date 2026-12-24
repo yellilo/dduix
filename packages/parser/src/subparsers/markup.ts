@@ -24,14 +24,14 @@ export class DDUIXInternalMarkupSubparser extends DDUIXInternalSubparser {
     const node = new DDUIXNode(DDUIXNodeType.Markup, markup);
 
     this.expect(DDUIXPunctuation.MarkupOpen);
-    this.skipWhitespace();
+    node.addChildren(this.parser.parseComments());
 
     try {
       while (!this.startsWith(DDUIXPunctuation.MarkupClose)) {
         const elementNode = this.parseElement();
         node.addChild(elementNode);
         markup.body.push(elementNode.data);
-        this.skipWhitespace();
+        node.addChildren(this.parser.parseComments());
       }
     } catch (e) {
       if (e instanceof DDUIXError) this.errors.push(e);
@@ -125,14 +125,14 @@ export class DDUIXInternalMarkupSubparser extends DDUIXInternalSubparser {
     const childrenNode = new DDUIXNode(DDUIXNodeType.ElementChildren, null, this.source());
     elementNode.addChild(childrenNode);
 
-    this.skipWhitespace();
+    childrenNode.addChildren(this.parser.parseComments());
 
     while (!this.startsWith(DDUIXPunctuation.ElementEndTagOpen)) {
       const childNode = this.parseElement();
       childrenNode.addChild(childNode);
       element.children.push(childNode.data);
 
-      this.skipWhitespace();
+      childrenNode.addChildren(this.parser.parseComments());
     }
 
     childrenNode.source.end = this.position;
