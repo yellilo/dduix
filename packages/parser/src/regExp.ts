@@ -20,6 +20,11 @@ export class DDUIXRegExp {
   static readonly HexDigit = /[0-9a-fA-F]/;
 
   static readonly Identifier = /[a-z][a-z0-9_]*/;
+  static readonly NamespacedIdentifier = new RegExp(
+    this.Identifier.source +
+      RegExp.escape(DDUIXPunctuation.NamespaceSeparator) +
+      this.Identifier.source,
+  );
 
   static readonly Whitespace = /\s+/;
   static readonly NonWhitespace = /\S+/;
