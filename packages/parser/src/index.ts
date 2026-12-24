@@ -6,9 +6,11 @@ export class DDUIXParser {
 
   readonly definitions: DDUIXDefinitions = this.#parser.definitions;
   readonly errors: DDUIXError[] = this.#parser.errors;
+  readonly files: string[] = [];
 
   parse(code: string, file?: string) {
     this.#parser.parse(code, file);
+    if (file && !this.files.includes(file)) this.files.push(file);
   }
 
   getTree(file: string) {
@@ -17,6 +19,7 @@ export class DDUIXParser {
 
   removeFile(file: string) {
     this.#parser.removeFile(file);
+    if (file) this.files.splice(this.files.indexOf(file), 1);
   }
 }
 
