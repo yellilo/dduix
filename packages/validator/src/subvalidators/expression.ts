@@ -155,10 +155,10 @@ export class DDUIXInternalExpressionSubvalidator extends DDUIXInternalSubvalidat
       return false;
     }
 
-    const isNullable = reference.isNullable(scope);
+    const fallbackValid = fallback ? this.validate(fallback, scope) : true;
 
-    if (isNullable) {
-      if (fallback) return this.validate(fallback, scope);
+    if (reference.isNullable(scope)) {
+      if (fallback) return fallbackValid;
 
       this.raise(
         new DDUIXReferenceError(
