@@ -65,6 +65,12 @@ export class DDUIXFloat extends DDUIXValue {
   }
 
   toString() {
+    const string = stringifyNumber(this.value);
+
+    if (!string.includes(DDUIXPunctuation.DecimalPoint)) {
+      return string + DDUIXPunctuation.DecimalPoint + "0";
+    }
+
     return this.value.toString();
   }
 }
@@ -84,8 +90,50 @@ export class DDUIXInteger extends DDUIXValue {
   }
 
   toString() {
-    return this.value.toString();
+    return stringifyNumber(this.value);
   }
+}
+
+const leadingZeros = /^0+/;
+const trailingZeros = /0+$/;
+
+function stringifyNumber(number: number) {
+  const [base, exponentStr] = number.toString().split("e");
+  if (!exponentStr) return base;
+
+  const exponent = Number(exponentStr);
+
+  let [integerDigits, fractionDigits = ""] = base
+    .replace(DDUIXPunctuation.Minus, "")
+    .split(DDUIXPunctuation.DecimalPoint);
+
+  integerDigits = integerDigits.replace(leadingZeros, "");
+
+  const sign = base.startsWith(DDUIXPunctuation.Minus) ? DDUIXPunctuation.Minus : "";
+
+  const digits = (integerDigits + fractionDigits).replace(trailingZeros, "");
+  if (digits === "") return "0";
+
+  const order = integerDigits.length + exponent;
+
+  if (order <= 0) {
+    integerDigits = "0";
+    fractionDigits = "0".repeat(-order) + digits;
+  } else if (order >= digits.length) {
+    integerDigits = digits.padEnd(order, "0");
+    fractionDigits = "";
+  } else {
+    integerDigits = digits.slice(0, order);
+    fractionDigits = digits.slice(order);
+  }
+
+  let result = sign + integerDigits;
+
+  if (fractionDigits) {
+    result += DDUIXPunctuation.DecimalPoint + fractionDigits;
+  }
+
+  return result;
 }
 
 export class DDUIXString extends DDUIXValue {
