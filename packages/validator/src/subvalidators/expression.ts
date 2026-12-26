@@ -14,6 +14,7 @@ import {
   DDUIXNegationExpression,
   DDUIXReferenceExpression,
   DDUIXPunctuation,
+  DDUIXRedundantExpressionError,
 } from "@dduix/core";
 
 import type { MarkupContainerDefinition } from "../validator";
@@ -171,7 +172,7 @@ export class DDUIXInternalExpressionSubvalidator extends DDUIXInternalSubvalidat
 
     if (fallback) {
       this.raise(
-        new DDUIXReferenceError(
+        new DDUIXRedundantExpressionError(
           "Redundant fallback expression provided for non-nullable reference",
           fallback.source,
         ),

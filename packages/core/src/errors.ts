@@ -16,6 +16,7 @@ export class DDUIXDuplicateIdentifierError extends DDUIXError {}
 export class DDUIXIncompatibleDecoratorError extends DDUIXError {}
 export class DDUIXMissingAttributeError extends DDUIXError {}
 export class DDUIXMissingStylePropertyError extends DDUIXError {}
+export class DDUIXRedundantExpressionError extends DDUIXError {}
 export class DDUIXReferenceError extends DDUIXError {}
 export class DDUIXReservedNamespaceError extends DDUIXError {}
 export class DDUIXSyntaxError extends DDUIXError {}
