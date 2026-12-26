@@ -41,7 +41,7 @@ export function defineNativeAttribute(
   return new DDUIXNativeAttributeDefinition(
     new DDUIXIdentifier(name, DDUIXSource.Internal),
     constraint,
-    defaultValue !== undefined,
+    defaultValue === null,
     defaultValue ?? null,
   );
 }
