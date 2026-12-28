@@ -46,9 +46,16 @@ export class DDUIXInternalStylingSubparser extends DDUIXInternalSubparser {
     const declarationNodes: DDUIXNode<DDUIXNodeType.StyleDeclaration>[] = [];
 
     while (!this.accept(DDUIXPunctuation.StyleDeclarationListClose)) {
-      const declarationNode = this.parseStyleDeclaration();
-      declarationNodes.push(declarationNode);
-      declarations.push(declarationNode.data);
+      try {
+        const declarationNode = this.parseStyleDeclaration();
+        declarationNodes.push(declarationNode);
+        declarations.push(declarationNode.data);
+      } catch (e) {
+        if (e instanceof DDUIXError) this.errors.push(e);
+        if (!this.startsWith(DDUIXPunctuation.StyleDeclarationListClose)) {
+          this.skipPast("\n");
+        }
+      }
 
       this.skipWhitespace();
     }
