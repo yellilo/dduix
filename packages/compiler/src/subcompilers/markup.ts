@@ -11,6 +11,7 @@ import {
   DDUIXValue,
   DDUIXComponentExpressionEvaluationContext,
   DDUIXDecoratorExpressionEvaluationContext,
+  DDUIXComponentDefinition,
 } from "@dduix/core";
 import { nativeComponentDefinitions, DDUIXNativeComponentDefinition } from "@dduix/native";
 
@@ -70,7 +71,7 @@ export class DDUIXInternalMarkupSubcompiler extends DDUIXInternalSubcompiler {
     this.detectComponentCycle(element);
 
     const markup = componentDefinition.markup.clone();
-    this.assignOwnership(markup, element);
+    this.assignOwnership(componentDefinition, markup, element);
 
     const attributes = element.attributes as DDUIXLayoutElementAttributes;
     const expandedMarkup = this.expandElements(markup.body);
@@ -164,8 +165,11 @@ export class DDUIXInternalMarkupSubcompiler extends DDUIXInternalSubcompiler {
 
   //#region Ancestor Tree
 
-  assignOwnership(markup: DDUIXMarkup, owner: DDUIXElement) {
-    const evaluationContext = new DDUIXComponentExpressionEvaluationContext(owner.attributes);
+  assignOwnership(definition: DDUIXComponentDefinition, markup: DDUIXMarkup, owner: DDUIXElement) {
+    const evaluationContext = new DDUIXComponentExpressionEvaluationContext(
+      definition,
+      owner.attributes,
+    );
 
     for (const e of markup) {
       this.#owners.set(e, owner);

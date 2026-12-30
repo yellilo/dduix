@@ -31,6 +31,7 @@ export class DDUIXReferenceExpression extends DDUIXExpression {
       if (this.reference instanceof DDUIXAttributeValueReference) {
         const value =
           context.attributes.get(this.reference.attribute)?.value ??
+          context.definition.attributes.get(this.reference.attribute)?.defaultValue ??
           this.fallback?.evaluate(context);
 
         if (value === undefined) {

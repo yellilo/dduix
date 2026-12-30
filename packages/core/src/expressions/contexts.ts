@@ -1,3 +1,4 @@
+import type { DDUIXComponentDefinition } from "../definitions";
 import type { DDUIXIdentifierMap } from "../identifiers";
 import type { DDUIXElementAttribute } from "../markup";
 import type { DDUIXValue } from "../value";
@@ -7,7 +8,10 @@ export abstract class DDUIXExpressionEvaluationContext {
 }
 
 export class DDUIXComponentExpressionEvaluationContext extends DDUIXExpressionEvaluationContext {
-  constructor(public attributes: DDUIXIdentifierMap<DDUIXElementAttribute>) {
+  constructor(
+    public definition: DDUIXComponentDefinition,
+    public attributes: DDUIXIdentifierMap<DDUIXElementAttribute>,
+  ) {
     super();
   }
 }
