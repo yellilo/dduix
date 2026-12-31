@@ -1,14 +1,14 @@
 import type { DDUIXDefinitions } from "@dduix/core";
 import { DDUIXInternalCompiler } from "./compiler";
-import type { DDUIRoot, DDUIStyle } from "./ddui";
+import type { DDUIXCompiledRootDefinition, DDUIXCompiledStyleDefinition } from "./definitions";
 
 export class DDUIXCompiler {
   #parser = new DDUIXInternalCompiler();
 
-  get compiledRoots(): readonly DDUIRoot[] {
+  get compiledRoots(): readonly DDUIXCompiledRootDefinition[] {
     return Object.freeze([...this.#parser.compiledRoots]);
   }
-  get compiledStyles(): readonly DDUIStyle[] {
+  get compiledStyles(): readonly DDUIXCompiledStyleDefinition[] {
     return Object.freeze([...this.#parser.compiledStyles]);
   }
 
@@ -21,4 +21,4 @@ export class DDUIXCompiler {
   }
 }
 
-export type { DDUIElement, DDUIRoot, DDUIStyle } from "./ddui";
+export * from "./definitions";

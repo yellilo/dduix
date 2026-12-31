@@ -1,6 +1,6 @@
 import { DDUIXDefinitions, DDUIXStyleDefinition, type DDUIXRootDefinition } from "@dduix/core";
 
-import { DDUIBuilder, type DDUIRoot, type DDUIStyle } from "./ddui";
+import { DDUIXCompiledRootDefinition, DDUIXCompiledStyleDefinition } from "./definitions";
 import { DDUIXInternalSubcompilers } from "./subcompilers";
 
 export class DDUIXInternalCompiler {
@@ -9,8 +9,8 @@ export class DDUIXInternalCompiler {
   subcompilers = new DDUIXInternalSubcompilers(this);
   definitions = new DDUIXDefinitions();
 
-  compiledRoots: DDUIRoot[] = [];
-  compiledStyles: DDUIStyle[] = [];
+  compiledRoots: DDUIXCompiledRootDefinition[] = [];
+  compiledStyles: DDUIXCompiledStyleDefinition[] = [];
 
   public compileRoots(definitions: DDUIXDefinitions) {
     this.definitions = definitions;
@@ -31,19 +31,20 @@ export class DDUIXInternalCompiler {
     }
   }
 
-  private compileRootDefinition(definition: DDUIXRootDefinition): DDUIRoot {
-    const ddui = DDUIBuilder.createRoot(
+  private compileRootDefinition(definition: DDUIXRootDefinition): DDUIXCompiledRootDefinition {
+    const compiled = new DDUIXCompiledRootDefinition(
       definition.identifier,
       definition.rootPoint,
       this.subcompilers.markup.expandElements(definition.markup.body),
+      definition.source,
     );
 
     this.subcompilers.markup.clearCache();
 
-    return ddui;
+    return compiled;
   }
 
-  private compileStyleDefinition(definition: DDUIXStyleDefinition): DDUIStyle {
+  private compileStyleDefinition(definition: DDUIXStyleDefinition): DDUIXCompiledStyleDefinition {
     const compiledDeclarations: Record<string, Record<string, unknown>> = {};
     const flattenedDeclarations = this.subcompilers.styling.flattenStyleDeclarations(definition);
 
@@ -57,6 +58,10 @@ export class DDUIXInternalCompiler {
       compiledDeclarations[component.toString()] = props;
     }
 
-    return DDUIBuilder.createStyle(definition.identifier, compiledDeclarations);
+    return new DDUIXCompiledStyleDefinition(
+      definition.identifier,
+      compiledDeclarations,
+      definition.source,
+    );
   }
 }
