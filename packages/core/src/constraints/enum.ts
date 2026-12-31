@@ -38,8 +38,6 @@ export class DDUIXEnumConstraint extends DDUIXConstraint {
   subsetOf(constraint: DDUIXConstraint, throwIfFalse = false) {
     if (!super.subsetOf(constraint, throwIfFalse)) return false;
 
-    let allValuesInEnum = false;
-
     if (constraint instanceof DDUIXEnumConstraint) {
       const valueSet = new Set(this.values);
 
@@ -48,19 +46,19 @@ export class DDUIXEnumConstraint extends DDUIXConstraint {
         valueSet.delete(value);
       }
 
-      if (valueSet.size === 0) {
-        allValuesInEnum = true;
+      const allValuesInEnum = valueSet.size === 0;
+
+      if (throwIfFalse && !allValuesInEnum) {
+        throw new DDUIXTypeError(
+          `Value must be restricted to the following strings: ${this.values.join(", ")}`,
+          constraint.source,
+        );
       }
+
+      return allValuesInEnum;
     }
 
-    if (throwIfFalse && !allValuesInEnum) {
-      throw new DDUIXTypeError(
-        `Value must be restricted to the following strings: ${this.values.join(", ")}`,
-        constraint.source,
-      );
-    }
-
-    return allValuesInEnum;
+    return true;
   }
 
   toString() {
