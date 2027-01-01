@@ -1,4 +1,5 @@
-import { DDUIXPunctuation, DDUIXSource } from "@dduix/core";
+import { DDUIXPunctuation } from "./punctuation";
+import type { DDUIXSource } from "./source";
 
 export class DDUIXComment {
   constructor(
