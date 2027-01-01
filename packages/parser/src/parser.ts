@@ -243,7 +243,7 @@ export class DDUIXInternalParser {
     const index = this.slice().indexOf(searchString);
     if (index === -1) return false;
 
-    this.advance(index + searchString.length - 1);
+    this.advance(index);
     return true;
   }
 
