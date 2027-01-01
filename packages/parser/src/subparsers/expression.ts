@@ -5,6 +5,8 @@ import {
   DDUIXComparisonExpression,
   DDUIXComparisonOperator,
   DDUIXDecoratorValueReference,
+  DDUIXError,
+  DDUIXInvalidExpression,
   DDUIXLogicalExpression,
   DDUIXLogicalOperator,
   DDUIXNegationExpression,
@@ -32,8 +34,23 @@ import { DDUIXInternalSubparser } from "./subparser";
 export class DDUIXInternalExpressionSubparser extends DDUIXInternalSubparser {
   parse(): DDUIXNode<DDUIXNodeType.Expression> {
     this.expect(DDUIXPunctuation.ExpressionOpen);
-    const expressionNode = this.parseTernaryOrAbove();
-    this.skipWhitespace();
+    const start = this.position;
+
+    let expressionNode: DDUIXNode<DDUIXNodeType.Expression>;
+
+    try {
+      expressionNode = this.parseTernaryOrAbove();
+      this.skipWhitespace();
+    } catch (e) {
+      if (e instanceof DDUIXError) this.parser.errors.push(e);
+      else throw e;
+
+      this.skipTo(DDUIXPunctuation.ExpressionClose);
+
+      const invalidExpression = new DDUIXInvalidExpression(this.source(start));
+      expressionNode = new DDUIXNode(DDUIXNodeType.Expression, invalidExpression);
+    }
+
     this.expect(DDUIXPunctuation.ExpressionClose);
 
     return expressionNode;

@@ -172,45 +172,38 @@ export class DDUIXInternalMarkupSubparser extends DDUIXInternalSubparser {
     while (!this.startsWithStartTagTerminator()) {
       const isDecorator = this.accept(DDUIXPunctuation.ElementDecoratorPrefix);
 
-      try {
-        if (isDecorator) {
-          const node = this.parseElementDecorator();
-          nodes.push(node);
+      if (isDecorator) {
+        const node = this.parseElementDecorator();
+        nodes.push(node);
 
-          const decorator = node.data;
+        const decorator = node.data;
 
-          if (decorators.has(decorator)) {
-            this.errors.push(
-              new DDUIXDuplicateIdentifierError(
-                `Decorator "${decorator.identifier}" already defined`,
-                decorator.identifier.source,
-              ),
-            );
-          } else {
-            decorators.add(decorator);
-          }
+        if (decorators.has(decorator)) {
+          this.errors.push(
+            new DDUIXDuplicateIdentifierError(
+              `Decorator "${decorator.identifier}" already defined`,
+              decorator.identifier.source,
+            ),
+          );
         } else {
-          const node = this.parseElementAttribute();
-          nodes.push(node);
-
-          const attribute = node.data;
-
-          if (attributes.has(attribute)) {
-            this.errors.push(
-              new DDUIXDuplicateIdentifierError(
-                `Attribute "${attribute.identifier}" already defined`,
-                attribute.identifier.source,
-              ),
-            );
-          } else {
-            attributes.add(attribute);
-          }
+          decorators.add(decorator);
         }
-      } catch (e) {
-        if (e instanceof DDUIXError) this.errors.push(e);
-        else throw e;
+      } else {
+        const node = this.parseElementAttribute();
+        nodes.push(node);
 
-        this.skipPast(DDUIXPunctuation.ExpressionClose);
+        const attribute = node.data;
+
+        if (attributes.has(attribute)) {
+          this.errors.push(
+            new DDUIXDuplicateIdentifierError(
+              `Attribute "${attribute.identifier}" already defined`,
+              attribute.identifier.source,
+            ),
+          );
+        } else {
+          attributes.add(attribute);
+        }
       }
 
       this.assertWhitespaceOrStartTagTerminator();
