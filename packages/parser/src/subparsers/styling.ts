@@ -4,8 +4,10 @@ import {
   DDUIXDuplicateIdentifierError,
   DDUIXError,
   DDUIXIdentifierMap,
+  DDUIXIdentifierSet,
   DDUIXLonghandStyleProperty,
   DDUIXLonghandStylePropertyParameter,
+  DDUIXNamespacedIdentifier,
   DDUIXPunctuation,
   DDUIXShorthandStyleProperty,
   DDUIXStyleDeclaration,
@@ -42,6 +44,7 @@ export class DDUIXInternalStylingSubparser extends DDUIXInternalSubparser {
     this.expect(DDUIXPunctuation.StyleDeclarationListOpen);
     this.skipWhitespace();
 
+    const declarationIdentifiers = new DDUIXIdentifierSet<DDUIXNamespacedIdentifier>();
     const declarations: DDUIXStyleDeclaration[] = [];
     const declarationNodes: DDUIXNode<DDUIXNodeType.StyleDeclaration>[] = [];
 
@@ -49,7 +52,20 @@ export class DDUIXInternalStylingSubparser extends DDUIXInternalSubparser {
       try {
         const declarationNode = this.parseStyleDeclaration();
         declarationNodes.push(declarationNode);
-        declarations.push(declarationNode.data);
+
+        const declaration = declarationNode.data;
+
+        if (declarationIdentifiers.has(declaration.component)) {
+          this.errors.push(
+            new DDUIXDuplicateIdentifierError(
+              `Style declaration for "${declaration.component}" component already defined`,
+              declaration.component.source,
+            ),
+          );
+        } else {
+          declarations.push(declaration);
+          declarationIdentifiers.add(declaration.component);
+        }
       } catch (e) {
         if (e instanceof DDUIXError) this.errors.push(e);
         if (!this.startsWith(DDUIXPunctuation.StyleDeclarationListClose)) {
