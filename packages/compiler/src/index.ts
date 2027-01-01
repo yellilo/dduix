@@ -5,19 +5,16 @@ import type { DDUIXCompiledRootDefinition, DDUIXCompiledStyleDefinition } from "
 export class DDUIXCompiler {
   #parser = new DDUIXInternalCompiler();
 
-  get compiledRoots(): readonly DDUIXCompiledRootDefinition[] {
-    return Object.freeze([...this.#parser.compiledRoots]);
-  }
-  get compiledStyles(): readonly DDUIXCompiledStyleDefinition[] {
-    return Object.freeze([...this.#parser.compiledStyles]);
+  readonly compiledRoots: DDUIXCompiledRootDefinition[];
+  readonly compiledStyles: DDUIXCompiledStyleDefinition[];
+
+  constructor() {
+    this.compiledRoots = this.#parser.compiledRoots;
+    this.compiledStyles = this.#parser.compiledStyles;
   }
 
-  compileRoots(definitions: DDUIXDefinitions) {
-    this.#parser.compileRoots(definitions);
-  }
-
-  compileStyles(definitions: DDUIXDefinitions) {
-    this.#parser.compileStyles(definitions);
+  compile(definitions: DDUIXDefinitions) {
+    this.#parser.compile(definitions);
   }
 }
 

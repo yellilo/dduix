@@ -4,28 +4,22 @@ import { DDUIXCompiledRootDefinition, DDUIXCompiledStyleDefinition } from "./def
 import { DDUIXInternalSubcompilers } from "./subcompilers";
 
 export class DDUIXInternalCompiler {
-  constructor() {}
-
   subcompilers = new DDUIXInternalSubcompilers(this);
   definitions = new DDUIXDefinitions();
 
-  compiledRoots: DDUIXCompiledRootDefinition[] = [];
-  compiledStyles: DDUIXCompiledStyleDefinition[] = [];
+  readonly compiledRoots: DDUIXCompiledRootDefinition[] = [];
+  readonly compiledStyles: DDUIXCompiledStyleDefinition[] = [];
 
-  public compileRoots(definitions: DDUIXDefinitions) {
+  public compile(definitions: DDUIXDefinitions) {
     this.definitions = definitions;
-    this.compiledRoots = [];
+    this.compiledRoots.length = 0;
+    this.compiledStyles.length = 0;
 
-    for (const definition of definitions.roots) {
+    for (const definition of this.definitions.roots) {
       this.compiledRoots.push(this.compileRootDefinition(definition));
     }
-  }
 
-  public compileStyles(definitions: DDUIXDefinitions) {
-    this.definitions = definitions;
-    this.compiledStyles = [];
-
-    for (const definition of definitions.styles) {
+    for (const definition of this.definitions.styles) {
       if (definition.isAbstract) continue;
       this.compiledStyles.push(this.compileStyleDefinition(definition));
     }
