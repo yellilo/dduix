@@ -239,6 +239,14 @@ export class DDUIXInternalParser {
     return true;
   }
 
+  skipTo(searchString: string) {
+    const index = this.slice().indexOf(searchString);
+    if (index === -1) return false;
+
+    this.advance(index + searchString.length - 1);
+    return true;
+  }
+
   parseComments() {
     const nodes: DDUIXNode<DDUIXNodeType.Comment>[] = [];
 

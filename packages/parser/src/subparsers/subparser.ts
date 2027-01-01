@@ -79,6 +79,10 @@ export abstract class DDUIXInternalSubparser {
     return this.parser.skipPast(searchString);
   }
 
+  skipTo(searchString: string) {
+    return this.parser.skipTo(searchString);
+  }
+
   throw(message: string, start?: DDUIXSourcePosition): never {
     return this.parser.throw(message, start);
   }
